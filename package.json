@@ -12,7 +12,7 @@
   "dependencies": {
     "neth-web-ui-3d": "file:vendor/neth-web-ui-3d-0.1.0.tgz",
     "neth-web-ui-canvas": "file:vendor/neth-web-ui-canvas-0.1.0-a34f2b9.tgz",
-    "neth-web-ui-chat": "file:vendor/neth-web-ui-chat-0.1.2.tgz",
+    "neth-web-ui-chat": "file:vendor/neth-web-ui-chat-0.1.4.tgz",
     "neth-web-ui-components": "file:vendor/neth-web-ui-components-0.1.0.tgz",
     "next": "16.5.1",
     "react": "19.3.1",
