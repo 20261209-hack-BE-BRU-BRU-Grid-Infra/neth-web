@@ -1,0 +1,26 @@
+services:
+  web:
+    image: neth-web:${WEB_IMAGE_TAG:?Set WEB_IMAGE_TAG in .env}
+    build:
+      context: .
+      target: runner
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:?Set WEB_HOST_PORT in .env}:${PORT:?Set PORT in .env}"
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: ${PORT:?Set PORT in .env}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
