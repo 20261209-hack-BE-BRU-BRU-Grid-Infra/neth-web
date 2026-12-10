@@ -110,16 +110,12 @@
 .textLink { width: fit-content; color: var(--accent); text-decoration: none; font-weight: 690; }
 .textLink:hover { text-decoration: underline; }
 .documentHeader {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--artifact-card);
+  display: grid;
+  gap: var(--neth-gap-md);
   padding-block: var(--neth-gap-xs) var(--artifact-card);
   border-bottom: 1px solid var(--line);
 }
-.headerText { flex: 1 1 19rem; }
-.headerActions { align-self: end; }
+.documentHeader h1 { font-size: clamp(1.8rem, 3.7vw, 2.875rem); line-height: 1.12; text-wrap: pretty; }
 .evidence { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--neth-gap-md); }
 .evidence > h2, .evidenceDetails, .evidence > p { grid-column: 1 / -1; }
 .evidenceCard, .notesPanel {
@@ -187,6 +183,4 @@
 @media (max-width: 48rem) {
   .page, .library { padding: var(--neth-gap-md); }
   .evidence { grid-template-columns: minmax(0, 1fr); }
-  .documentHeader { align-items: start; }
-  .headerActions { align-self: start; }
 }
