@@ -1,0 +1,37 @@
+name: Audit dependencies and Git history
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '13 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check locked registry packages for high and critical advisories
+        run: |
+          docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --volume "$GITHUB_WORKSPACE/bun.lock:/audit/bun.lock:ro" \
+            --volume "$GITHUB_WORKSPACE/package.json:/audit/package.json:ro" \
+            --workdir /audit oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 \
+            bun audit --audit-level=high
+      - name: Scan all Git refs with redaction
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0=/repo \
+            --volume "$GITHUB_WORKSPACE/.git:/repo/.git:ro" --workdir /repo \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --log-opts=--all --redact --no-banner --no-color /repo

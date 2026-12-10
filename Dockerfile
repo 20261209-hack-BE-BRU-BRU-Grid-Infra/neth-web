@@ -12,6 +12,7 @@ FROM base AS builder
 COPY --from=bun-runtime /usr/local/bin/bun /usr/local/bin/bun
 COPY package.json bun.lock ./
 COPY vendor/ ./vendor/
+RUN bun audit --audit-level=high
 RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
