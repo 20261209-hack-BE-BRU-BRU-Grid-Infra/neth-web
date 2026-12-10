@@ -14,6 +14,38 @@ type Feedback = { error?: string; notice?: string };
 type Action = ReturnType<typeof useMemberAction>;
 type Controls = { copy: HierarchyCopy; action: Action };
 type Issued = { token: string; expiresAt?: string | number };
+type JoinReceipt = { actor: string; customerId: string; expiresAt: number };
+
+const confirmationLifetimeMs = 30_000;
+let pendingJoin: JoinReceipt | null = null;
+
+function useJoinConfirmation() {
+  const { snapshot, selectCustomer } = useWorkspaceScope();
+  const actor = snapshot?.actor;
+  const customerId = snapshot?.customer.id;
+  const member = snapshot?.members.some(person => person.actor === actor) ?? false;
+  const [shown, setShown] = useState<JoinReceipt | null>(null);
+  useEffect(() => {
+    const receipt = pendingJoin;
+    if (!receipt || !member || actor !== receipt.actor || customerId !== receipt.customerId) return;
+    pendingJoin = null;
+    if (Date.now() < receipt.expiresAt) setShown(receipt);
+  }, [actor, customerId, member]);
+  useEffect(() => {
+    if (!shown) return;
+    const timer = window.setTimeout(() => setShown(null), Math.max(0, shown.expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [shown]);
+  function confirm(id: string) {
+    if (!actor) return;
+    const receipt = { actor, customerId: id, expiresAt: Date.now() + confirmationLifetimeMs };
+    if (id === customerId) return setShown(receipt);
+    pendingJoin = receipt;
+    window.setTimeout(() => { if (pendingJoin === receipt) pendingJoin = null; }, confirmationLifetimeMs);
+    selectCustomer(id);
+  }
+  return { visible: member && !!shown && shown.actor === actor && shown.customerId === customerId, confirm };
+}
 
 function useMemberAction(copy: HierarchyCopy) {
   const { command } = useWorkspaceScope();
@@ -201,8 +233,8 @@ function MembershipActions({ customer, copy, onJoined }: { customer: WorkspaceCu
 
 export function Members() {
   const { locale } = usePreferences();
-  const { customer, error, selectCustomer } = useWorkspaceScope();
-  const [joined, setJoined] = useState<string | null>(null);
+  const { customer, error } = useWorkspaceScope();
+  const joined = useJoinConfirmation();
   const c = HIERARCHY_COPY[locale];
   return <section className={s.page}>
     <header className={s.header}>
@@ -212,10 +244,10 @@ export function Members() {
         <p className={s.intro}>{c.membersHint}</p>
       </div>
     </header>
-    {customer && customer.id === joined && <p role="status" className={s.success}>{c.joined}</p>}
+    {!error && joined.visible && <p role="status" className={s.success}>{c.joined}</p>}
     {customer && !error
       ? <MembershipActions key={`${customer.id}:${customer.role}`} customer={customer} copy={c}
-          onJoined={id => { setJoined(id); selectCustomer(id); }}/>
+          onJoined={joined.confirm}/>
       : <ScopeStatus/>}
   </section>;
 }
