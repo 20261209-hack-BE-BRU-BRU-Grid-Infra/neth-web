@@ -12,6 +12,7 @@ import { useWorkspaceScope } from "../scope/WorkspaceScope";
 import { COPY } from "../shell/copy";
 import { geographyCopy } from "./copy";
 import { marketName } from "./markets";
+import { MarketHistory } from "./MarketHistory";
 import { isMarket, MARKETS, MATERIALS, type MarketCode } from "./model";
 import { ObservationCard } from "./ObservationCard";
 import { useCountryDashboard } from "./useCountryDashboard";
@@ -41,6 +42,7 @@ function MarketResults({ country, locale }: { country: MarketCode; locale: Local
       <div className={styles.materials}>{MATERIALS.map(material =>
         <ObservationCard key={material} material={material} entry={data.entries[material]} country={country} locale={locale} />)}</div>
       <p className={styles.note}><Icon name="info" size="1em" />{c.help}</p>
+      <MarketHistory data={data} locale={locale} />
       <div className={styles.context}>
         {country !== "EU" && <section><h2>{c.manufacturingContext}</h2>
           <ObservationCard material="manufacturing" entry={data.entries.manufacturing} country={country} locale={locale} /></section>}

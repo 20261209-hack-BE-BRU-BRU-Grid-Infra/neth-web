@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isMarket, marketGeo, parseMarket } from "./model";
+import { historyWindow } from "./history";
 
 const dataset = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpp_m";
 const observed_at = "2026-10-01";
@@ -25,6 +26,33 @@ const elia = {
   url: "https://opendata.elia.be/api/explore/v2.1/catalog/datasets/ods162/records?where=datetime+%3D+date%272026-12-10T17%3A15%3A00Z%27&limit=2",
 };
 const eliaStatus = { source: elia.source, material: elia.material, country: "BE", geo: "BE", status: "ok", value_available: true };
+
+test("six and twelve months are calendar windows ending at the latest published month", () => {
+  const rows = ["2025-10-01", "2025-11-01", "2026-04-01", "2026-05-01", "2026-10-01"].map(date => ({ date, value: copper.value }));
+  const result = parseMarket(snapshot("DE", [{ ...copper, history: rows }], [copperStatus]), "DE");
+  const history = result.entries.cable?.signal?.history;
+  assert.deepEqual(history, rows);
+  assert.deepEqual(historyWindow(history!, "6"), rows.slice(3));
+  assert.deepEqual(historyWindow(history!, "12"), rows.slice(1));
+  assert.deepEqual(historyWindow(history!, "all"), rows);
+});
+
+test("a single reference month remains a single point and older dashboards retain their latest value", () => {
+  const last = { date: copper.observed_at, value: copper.value };
+  const single = parseMarket(snapshot("DE", [{ ...copper, history: [last] }], [copperStatus]), "DE");
+  assert.deepEqual(single.entries.cable?.signal?.history, [last]);
+  assert.equal(parseMarket(snapshot("DE", [copper], [copperStatus]), "DE").entries.cable?.signal?.history, undefined);
+});
+
+test("rejects unordered, duplicated, invalid, excessive and mismatched history, including monthly history on Elia", () => {
+  const last = { date: copper.observed_at, value: copper.value };
+  for (const history of [[], [last, last], [last, { ...last, date: "2025-01-01" }], [{ ...last, date: "2026-13-01" }, last],
+    [{ ...last, date: "2025-01-15" }, last], [{ ...last, value: Infinity }], [{ ...last, value: 0 }, last],
+    [{ ...last, value: 150 }], [{ ...last, date: "2026-09-01" }], Array.from({ length: 61 }, () => last)]) {
+    assert.throws(() => parseMarket(snapshot("DE", [{ ...copper, history }], [copperStatus]), "DE"));
+  }
+  assert.throws(() => parseMarket(snapshot("BE", [{ ...elia, history: [last] }], [eliaStatus]), "BE"));
+});
 
 function snapshot(country: string, signals: readonly unknown[], source_status: readonly unknown[]) {
   return { country, retrieved_at, signals, source_status };

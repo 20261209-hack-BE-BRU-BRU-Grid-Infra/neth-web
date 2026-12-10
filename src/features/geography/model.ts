@@ -1,4 +1,5 @@
 import type { ObservationHealth } from "../market/dashboard";
+import { readHistory, type MonthlyPoint } from "./history";
 
 export const MARKETS = [
   "EU", "AT", "BE", "BG", "HR", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR",
@@ -10,7 +11,7 @@ const sectors = { cable: "C2444", line: "C2442", substation: "C2711", manufactur
 export type Material = keyof typeof sectors | "power_market";
 type Publisher = "Eurostat" | "Elia";
 type Series = ObservationHealth & { source: Publisher; country: MarketCode; geo?: string };
-export type MarketSignal = Series & { url: string; observed_at: string; value: number; unit: string };
+export type MarketSignal = Series & { url: string; observed_at: string; value: number; unit: string; history?: MonthlyPoint[] };
 export type MarketStatus = Series & {
   status: "ok" | "unavailable" | "out_of_scope";
   value_available?: boolean; observed_at?: string; url?: string;
@@ -87,7 +88,10 @@ function parseSignal(row: Record<string, unknown>, material: Material, country: 
     throw new Error("Unavailable power observation");
   const unit = power ? "EUR/MWh" : "Index (2021 = 100)";
   if (row.unit !== unit || typeof row.value !== "number" || !Number.isFinite(row.value)) throw new Error("Invalid observation");
-  return { ...base, unit, value: row.value, observed_at: observationDate(row.observed_at, material), url: publisherUrl(row.url, material, country) };
+  const observed_at = observationDate(row.observed_at, material);
+  if (power && row.history != null) throw new Error("Unexpected monthly Elia history");
+  const history = !power ? readHistory(row.history, { date: observed_at, value: row.value }) : undefined;
+  return { ...base, unit, value: row.value, observed_at, url: publisherUrl(row.url, material, country), history };
 }
 
 export function parseMarket(value: unknown, selected: MarketCode): MarketSnapshot {
