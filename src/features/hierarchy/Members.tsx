@@ -17,7 +17,21 @@ type Issued = { token: string; expiresAt?: string | number };
 type JoinReceipt = { actor: string; customerId: string; expiresAt: number };
 
 const confirmationLifetimeMs = 30_000;
-let pendingJoin: JoinReceipt | null = null;
+const pendingJoins = new Map<string, JoinReceipt>();
+
+function rememberJoin(receipt: JoinReceipt) {
+  pendingJoins.set(receipt.actor, receipt);
+  window.setTimeout(() => {
+    if (pendingJoins.get(receipt.actor) === receipt) pendingJoins.delete(receipt.actor);
+  }, confirmationLifetimeMs);
+}
+
+function takeJoin(actor: string, customerId: string): JoinReceipt | null {
+  const receipt = pendingJoins.get(actor);
+  if (!receipt || receipt.customerId !== customerId) return null;
+  pendingJoins.delete(actor);
+  return Date.now() < receipt.expiresAt ? receipt : null;
+}
 
 function useJoinConfirmation() {
   const { snapshot, selectCustomer } = useWorkspaceScope();
@@ -26,10 +40,9 @@ function useJoinConfirmation() {
   const member = snapshot?.members.some(person => person.actor === actor) ?? false;
   const [shown, setShown] = useState<JoinReceipt | null>(null);
   useEffect(() => {
-    const receipt = pendingJoin;
-    if (!receipt || !member || actor !== receipt.actor || customerId !== receipt.customerId) return;
-    pendingJoin = null;
-    if (Date.now() < receipt.expiresAt) setShown(receipt);
+    if (!member || !actor || !customerId) return;
+    const receipt = takeJoin(actor, customerId);
+    if (receipt) setShown(receipt);
   }, [actor, customerId, member]);
   useEffect(() => {
     if (!shown) return;
@@ -40,8 +53,7 @@ function useJoinConfirmation() {
     if (!actor) return;
     const receipt = { actor, customerId: id, expiresAt: Date.now() + confirmationLifetimeMs };
     if (id === customerId) return setShown(receipt);
-    pendingJoin = receipt;
-    window.setTimeout(() => { if (pendingJoin === receipt) pendingJoin = null; }, confirmationLifetimeMs);
+    rememberJoin(receipt);
     selectCustomer(id);
   }
   return { visible: member && !!shown && shown.actor === actor && shown.customerId === customerId, confirm };
