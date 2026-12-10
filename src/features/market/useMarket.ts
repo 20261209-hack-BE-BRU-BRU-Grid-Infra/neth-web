@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { MarketCode } from "../geography/model";
 import { type Dashboard, type Decision, type ReviewReason, parseDashboard } from "./dashboard";
 import { MARKET_CHANGE, watchMarket } from "./watchMarket";
 
 type Snapshot = { data?: Dashboard; at?: Date; problem?: "unavailable" | "signIn" };
 type ReviewProblem = "conflict" | "actionError" | "signIn";
 
-export function useMarket() {
+export function useMarket(country: MarketCode) {
   const [snapshot, setSnapshot] = useState<Snapshot>({});
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string>();
@@ -21,20 +22,20 @@ export function useMarket() {
     current.current = request;
     setLoading(true);
     try {
-      const result = await fetch("/api/dashboard", {
+      const result = await fetch(`/api/dashboard?country=${country}`, {
         credentials: "same-origin", cache: "no-store", signal: request.signal,
       });
       if (request.signal.aborted) return;
       if (result.status === 401) { setSnapshot({ problem: "signIn" }); return; }
       if (!result.ok) throw new Error("Dashboard unavailable");
-      const data = parseDashboard(await result.json());
+      const data = parseDashboard(await result.json(), country);
       if (!request.signal.aborted) setSnapshot({ data, at: new Date() });
     } catch {
       if (!request.signal.aborted) setSnapshot(previous => ({ ...previous, problem: "unavailable" }));
     } finally {
       if (!request.signal.aborted) setLoading(false);
     }
-  }, []);
+  }, [country]);
 
   useEffect(() => {
     void refresh();

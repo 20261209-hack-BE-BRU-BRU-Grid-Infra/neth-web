@@ -68,3 +68,29 @@ test("data issues can withhold a reachable feed while other proxy values remain 
   assert.match(signalTitle(result.signals[0], "es"), /cobre/i);
   assert.match(observedDate(result.signals[0], "es").date, /noviembre/i);
 });
+
+test("the overview keeps personal reviews when a scoped publisher is unreachable", () => {
+  const review = { request_id: "turn", text: "Review a quote", decision: "pending" };
+  const source = { source: "Market signals", status: "unavailable" };
+  const scoped = { ...feed, country: "BE", signals: [], source_status: [source], reviews: [review] };
+  assert.equal(parseDashboard(scoped, "BE").reviews[0].request_id, "turn");
+  assert.throws(() => parseDashboard(scoped, "DE"));
+});
+
+test("national source coverage preserves unpublished and out-of-scope statuses", () => {
+  const german = { source: "Eurostat", material: "cable", country: "DE", geo: "DE", status: "ok", value_available: false };
+  const belgian = { source: "Elia", material: "power_market", country: "BE", geo: "BE", status: "out_of_scope" };
+  const data = parseDashboard({ ...feed, country: "DE", signals: [], source_status: [german, belgian] }, "DE");
+  assert.equal(data.source_status[0].value_available, false);
+  assert.equal(data.source_status[1].status, "out_of_scope");
+  assert.equal(data.source_status[1].country, "BE");
+  assert.deepEqual(data.signals, []);
+});
+
+test("a recognized publisher URL cannot carry a different unvalidated market signal", () => {
+  const url = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpp_m?geo=DE&nace_r2=C2444&freq=M&indic_bt=PRC_PRR&s_adj=NSA&unit=I21";
+  const copper = { ...sample, source: "Eurostat", country: "DE", geo: "DE", unit: "Index (2021 = 100)", value: 100, url };
+  const status = { source: "Eurostat", material: "cable", country: "DE", geo: "DE", status: "ok" };
+  const rows = [copper, { ...copper, material: "unverified", country: "BE" }];
+  assert.throws(() => parseDashboard({ ...feed, country: "DE", signals: rows, source_status: [status] }, "DE"));
+});

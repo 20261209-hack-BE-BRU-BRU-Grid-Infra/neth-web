@@ -1,3 +1,5 @@
+import { geographyCopy } from "../geography/copy";
+import { marketName } from "../geography/markets";
 import { marketCopy } from "./copy";
 import type { Signal } from "./dashboard";
 import { materialNames } from "./materialNames";
@@ -24,7 +26,15 @@ const knownTitles: Readonly<Record<string, "copperSeries" | "aluminiumSeries" | 
   "Belgian quarter-hour imbalance settlement price": "powerSeries",
 };
 
+const eurostatSectors: Readonly<Record<string, "copper" | "aluminium" | "equipment" | "manufacturing">> = {
+  cable: "copper", line: "aluminium", substation: "equipment", manufacturing: "manufacturing",
+};
+
 export function signalTitle(item: Signal, locale: Locale): string {
+  if (item.source === "Eurostat" && item.country && Object.hasOwn(eurostatSectors, item.material)) {
+    const g = geographyCopy[locale];
+    return `${marketName(item.country, locale)} · ${g.indices} · ${g[eurostatSectors[item.material]]}`;
+  }
   const raw = item.title.replace(/ \(latest value (?:imputed by Eurostat|provisional|estimated|carries a Eurostat quality flag)\)$/, "");
   return Object.hasOwn(knownTitles, raw) ? marketCopy[locale][knownTitles[raw]] : item.title;
 }

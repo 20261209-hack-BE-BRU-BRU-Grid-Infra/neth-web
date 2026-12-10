@@ -1,3 +1,5 @@
+import { isMarket, type MarketCode, type Material, parseMarket } from "../geography/model";
+
 export type Decision = "approve" | "reject";
 export const REASONS = ["citation", "freshness", "relevance", "clarity"] as const;
 export type ReviewReason = (typeof REASONS)[number];
@@ -6,13 +8,15 @@ export type Review = { request_id: string; text: string; decision: Decision | "p
 export type ObservationHealth = { quality?: string; freshness?: "current" | "stale" };
 export type SourceHealth = ObservationHealth & {
   source: string;
-  status: "ok" | "unavailable";
+  status: "ok" | "unavailable" | "out_of_scope";
+  country?: MarketCode;
   material?: string;
   observed_at?: string;
   value_available?: boolean;
 };
 export type Signal = ObservationHealth & {
   title: string;
+  country?: MarketCode;
   source: string;
   url: string;
   material: string;
@@ -57,6 +61,7 @@ function signal(value: unknown): Signal {
     throw new Error("Invalid signal");
   return {
     ...observationHealth(value),
+    ...(isMarket(value.country) ? { country: value.country } : {}),
     title: value.title, url: value.url, material: value.material, source: value.source,
     observed_at: value.observed_at,
     published_at: string(value.published_at) ? value.published_at : undefined,
@@ -76,10 +81,11 @@ function review(value: unknown): Review {
 
 function sourceHealth(value: unknown): SourceHealth {
   if (!record(value) || !string(value.source) ||
-      (value.status !== "ok" && value.status !== "unavailable"))
+      (value.status !== "ok" && value.status !== "unavailable" && value.status !== "out_of_scope"))
     throw new Error("Invalid source status");
   return {
     ...observationHealth(value), source: value.source, status: value.status,
+    ...(isMarket(value.country) ? { country: value.country } : {}),
     material: string(value.material) ? value.material : undefined,
     observed_at: string(value.observed_at) ? value.observed_at : undefined,
     value_available: typeof value.value_available === "boolean" ? value.value_available : undefined,
@@ -89,17 +95,25 @@ function sourceHealth(value: unknown): SourceHealth {
 export const signalKey = (item: Signal) =>
   JSON.stringify([item.url, item.title, item.material, item.observed_at, item.value, item.unit]);
 
-export function parseDashboard(value: unknown): Dashboard {
+export function parseDashboard(value: unknown, country?: MarketCode): Dashboard {
   if (!record(value) || !Array.isArray(value.signals) || !Array.isArray(value.reviews) ||
       !Array.isArray(value.source_status) || (value.reviews_status !== "ok" && value.reviews_status !== "unavailable"))
     throw new Error("Invalid market dashboard");
+  const scoped = country ? parseMarket(value, country) : undefined;
   const signals = new Map(value.signals.map((raw) => {
     const item = signal(raw);
+    if (scoped && (!Object.hasOwn(scoped.entries, item.material) || !scoped.entries[item.material as Material]?.signal))
+      throw new Error("Unexpected market evidence");
     return [signalKey(item), item] as const;
   }));
+  const sources = value.source_status.map(sourceHealth);
+  if (scoped && sources.some(source => source.material
+    ? !Object.hasOwn(scoped.entries, source.material)
+    : source.source !== "Market signals" || source.status !== "unavailable"))
+    throw new Error("Unexpected source coverage");
   return {
     retrieved_at: string(value.retrieved_at) ? value.retrieved_at : undefined,
     signals: [...signals.values()], reviews: value.reviews.map(review),
-    source_status: value.source_status.map(sourceHealth), reviews_status: value.reviews_status,
+    source_status: sources, reviews_status: value.reviews_status,
   };
 }

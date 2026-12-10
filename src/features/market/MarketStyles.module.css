@@ -4,6 +4,7 @@
   display: flex; align-items: center; gap: var(--neth-gap-sm); flex-wrap: wrap;
 }
 .toolbar { justify-content: flex-end; }
+.marketScope { display: inline-flex; align-items: center; gap: var(--neth-gap-xs); margin-inline-end: auto; font-weight: 600; text-underline-offset: .2em; }
 .heading, .source { justify-content: space-between; }
 .toolbar .stamp, .note, .metadata, .selectLabel { color: var(--muted); }
 .stamp, .metadata, .selectLabel, .actions span, .label { font-size: var(--neth-font-small); }
