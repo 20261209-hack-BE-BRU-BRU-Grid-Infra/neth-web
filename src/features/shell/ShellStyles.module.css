@@ -1,0 +1,72 @@
+.header,.page,.workspace { width: min(100%, var(--max)); margin-inline: auto; padding-inline: var(--gutter); }
+.header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1.1rem; }
+.skip { position: absolute; inset-inline-start: -100vw; }
+.skip:focus { position: fixed; z-index: 10; inset: 1rem auto auto 1rem; background: var(--panel); padding: .5rem; }
+.brand,.headerActions,.deckLink,.actions,.primary,.secondary,.textLink,.kicker,.caption,.workspaceNav,.workspaceNav a { display: flex; align-items: center; }
+.brand,.deckLink,.textLink,.workspaceNav a { text-decoration: none; }
+.brand { gap: .55rem; letter-spacing: -.065em; font-size: 1.8rem; font-weight: 670; line-height: 1; }
+.logo { display: grid; place-items: center; width: 2.1rem; aspect-ratio: 1; color: var(--photo-button-ink); background: var(--photo-accent); border-radius: 50%; font-size: 1.23rem; font-weight: 750; font-style: italic; }
+.headerActions { gap: .4rem; }
+.deckLink,.language,.iconButton { color: var(--ink); background: var(--panel); border: .065rem solid var(--line); border-radius: 4rem; min-height: var(--control); }
+.deckLink,.language { padding: .5rem .75rem; font-size: .84rem; font-weight: 550; }
+.deckLink { gap: .25rem; }
+.deckLink svg { display: none; }
+.iconButton { width: var(--control); display: grid; place-items: center; }
+.language { max-width: 6rem; }
+.page { padding-bottom: 2rem; }
+.hero,.loginPanel,.area,.workspaceNav { border-radius: var(--radius-lg); border: .065rem solid var(--line); overflow: hidden; }
+.hero { position: relative; isolation: isolate; background: var(--photo-base); color: var(--photo-text); min-height: 28rem; display: grid; align-items: end; }
+.heroImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 57% 47%; z-index: -3; }
+.heroShade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(0deg,rgba(4,19,19,.98),rgba(4,20,20,.9) 31%,rgba(4,24,24,.17) 100%); }
+.heroContent { padding: 3.5rem 1.35rem 3.25rem; max-width: 47rem; }
+.kicker { gap: .6rem; font-weight: 600; font-size: .82rem; letter-spacing: .03em; color: var(--photo-accent); }
+.indicator { width: .48rem; height: .48rem; border-radius: 50%; background: currentColor; }
+.hero h1,.loginPanel h1,.workspace h1 { font-weight: 500; letter-spacing: -.062em; line-height: .99; text-wrap: balance; }
+.hero h1 { font-size: clamp(2.8rem,7.3vw,6.25rem); margin-block: 1rem; }
+.lead { max-width: 37rem; color: var(--photo-muted); line-height: 1.55; font-size: clamp(1rem, 1.6vw, 1.16rem); }
+.actions { gap: 1.3rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.primary,.secondary,.textLink { justify-content: center; gap: .6rem; font-weight: 650; line-height: 1.15; }
+.primary,.secondary { border-radius: 3rem; padding: .75rem 1.15rem; min-height: var(--control); }
+.primary { border: .065rem solid transparent; background: var(--photo-accent); color: var(--photo-button-ink); }
+.primary:hover { background: color-mix(in srgb,var(--photo-accent) 78%,white); }
+.secondary { background: var(--surface); color: var(--ink); border: .065rem solid var(--line); }
+.textLink { min-height: var(--control); }
+.caption { position: absolute; inset-inline-end: 1.3rem; bottom: .9rem; gap: .45rem; color: var(--photo-muted); font-size: .74rem; }
+.areaGrid { display: grid; gap: .8rem; margin-top: .9rem; }
+.area { padding: 1.35rem; background: radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 60%),var(--panel); }
+.circle { width: 2.65rem; height: 2.65rem; display: grid; place-items: center; border: .065rem solid var(--line); border-radius: 50%; color: var(--ink); }
+.area h2 { font-size: 1.25rem; letter-spacing: -.035em; font-weight: 540; margin: .85rem 0 .3rem; }
+.area p,.loginPanel>p,.account { color: var(--muted); }
+.area p { font-size: .93rem; }
+.loginPage { min-height: 75dvh; display: grid; place-items: center; padding: var(--gutter); }
+.loginPanel { background: radial-gradient(ellipse at 2% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 50%), var(--panel); padding: clamp(1.4rem, 4vw, 2.7rem); width: min(100%, 29rem); }
+.loginPanel h1 { font-size: 2.55rem; margin: 1.35rem 0 .65rem; }
+.loginPanel > p { margin-bottom: 1.5rem; }
+.authActions,.form { display: grid; gap: .8rem; }
+.form label { display: grid; gap: .4rem; font-size: .92rem; font-weight: 550; }
+.form input { width: 100%; border: .065rem solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); min-height: var(--control); padding-inline: .8rem; }
+.divider { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: .85rem; }
+.divider::before,.divider::after { content: ""; height: .065rem; background: var(--line); flex: 1; }
+.error { color: var(--danger-ink); font-size: .92rem; }
+.hero .error { color: var(--photo-text); }
+.workspace { padding-block: .5rem 2rem; }
+.workspace h1 { font-size: clamp(2rem,6vw,4rem); margin-block: 1.5rem; }
+.workspaceNav { flex-wrap: wrap; gap: .35rem; background: var(--panel); padding: .45rem; border-radius: 1.65rem; }
+.workspaceNav a,.workspaceNav button { color: var(--muted); background: transparent; padding: .5rem .65rem; min-height: 2.6rem; gap: .4rem; border: 0; border-radius: 3rem; }
+.workspaceNav a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 .065rem var(--line); }
+.workspaceNav button { display: grid; place-content: center; }
+.account { margin-inline-start: auto; font-size: .85rem; }
+@media (min-width: 38rem) {
+  .header { padding-block: 1.4rem; }
+  .headerActions { gap: .6rem; }
+  .deckLink svg { display: initial; }
+  .hero { min-height: 32rem; align-items: center; }
+  .heroShade { background: linear-gradient(90deg,rgba(4,19,19,.98) 0%,rgba(4,20,20,.87) 39%,rgba(4,24,24,.2) 83%), linear-gradient(0deg,rgba(4,19,19,.68),transparent 23%); }
+  .heroContent { width: 76%; padding: 3rem clamp(2.2rem,5vw,4.4rem); }
+  .areaGrid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (min-width: 65rem) {
+  .hero { min-height: 33rem; }
+  .heroContent { width: 67%; }
+  .area { padding: 1.55rem; }
+}
