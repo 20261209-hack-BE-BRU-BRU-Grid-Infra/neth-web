@@ -1,0 +1,89 @@
+.page {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-inline-size: 0;
+  max-inline-size: 90rem;
+  color: var(--ink);
+}
+.header, .resultsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.header h1 { font-size: clamp(1.9rem, 4vw, 3.5rem); line-height: 1.08; letter-spacing: -.045em; }
+.inherited, .stamp, .note, .details, .details span, .details time, .actions button, .notice {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.inherited, .stamp, .details, .note { color: var(--muted); font-size: .84rem; }
+.inherited { margin-top: .65rem; flex-wrap: wrap; }
+.inherited strong { color: var(--ink); font-weight: 600; }
+.inherited a { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 1.9rem; min-block-size: 1.9rem; }
+.selector { display: grid; gap: .3rem; inline-size: 100%; }
+.selector span { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.selector select {
+  min-block-size: var(--control);
+  padding: .5rem .8rem;
+  border: .065rem solid var(--line);
+  border-radius: .6rem;
+  color: var(--ink);
+  background: var(--panel);
+  max-inline-size: 100%;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.actions:empty { display: none; }
+.actions button, .evidence {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 650;
+  padding: .4rem 0;
+}
+.actions button:hover, .evidence:hover { text-decoration: underline; text-underline-offset: .25em; }
+.results { display: grid; gap: 1rem; border-block-start: .065rem solid var(--line); padding-top: clamp(1.25rem, 3vw, 2rem); min-inline-size: 0; }
+.results h2 { font-size: clamp(1.12rem, 2.3vw, 1.5rem); letter-spacing: -.025em; line-height: 1.25; }
+.resultsHead { align-items: center; }
+.resultsHead p { color: var(--muted); margin-top: .25rem; font-size: .89rem; }
+.materials, .context { display: grid; gap: .8rem; min-inline-size: 0; }
+.observation {
+  display: flex;
+  flex-flow: column;
+  align-items: flex-start;
+  gap: .8rem;
+  min-inline-size: 0;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: .065rem solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+.seriesTop, .publisher, .evidence { display: inline-flex; align-items: center; gap: .4rem; }
+.seriesTop { justify-content: space-between; inline-size: 100%; gap: .5rem; }
+.icon { display: grid; place-items: center; inline-size: 2.15rem; block-size: 2.15rem; border-radius: .65rem; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.publisher { gap: .45rem; color: var(--muted); font-size: .78rem; }
+.publisher span { border-inline-start: .065rem solid var(--line); padding-inline-start: .45rem; font-variant-numeric: tabular-nums; }
+.observation h3 { font-size: 1rem; line-height: 1.35; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.value, .noValue { display: grid; align-content: center; min-block-size: 4.6rem; gap: .08rem; }
+.value strong, .noValue strong { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 550; line-height: 1.05; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.noValue strong { color: var(--muted); }
+.value small, .noValue small { color: var(--muted); font-size: .82rem; }
+.details { align-items: start; flex-direction: column; gap: .3rem; }
+.observation .evidence { margin-top: auto; text-decoration: none; }
+.note { align-items: start; }
+.note svg, .notice svg { flex-shrink: 0; margin-top: .18em; }
+.context { margin-block-start: .6rem; gap: 1.2rem; }
+.context section { display: flex; flex-direction: column; gap: .7rem; min-inline-size: 0; }
+.context .observation { flex: 1; }
+.stamp { flex-wrap: wrap; }
+.notice { flex-wrap: wrap; border: .065rem solid var(--line); border-radius: var(--radius-sm); padding: 1rem; background: var(--panel); }
+@media (min-width: 32rem) {
+  .selector { inline-size: max-content; min-inline-size: 12rem; }
+}
+@media (min-width: 46rem) {
+  .materials { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .context { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+}

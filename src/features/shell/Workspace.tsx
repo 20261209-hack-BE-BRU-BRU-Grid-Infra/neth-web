@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Icon } from "neth-web-ui-components";
 import { authDestination, readUser, type User } from "@/features/auth/session";
 import { usePreferences } from "@/features/preferences/Preferences";
+import { WorkspaceScopeProvider } from "@/features/scope/WorkspaceScope";
 import { COPY } from "./copy";
 import s from "./ShellStyles.module.css";
 
@@ -52,6 +53,6 @@ export function Workspace({ children }: { children: ReactNode }) {
   }, [attempt, router, pathname]);
   if (!user) return <main id="main-content" className={s.page} aria-live="polite"><p>{error ? copy.unavailable : copy.loading}</p>
     {error && <button className={s.secondary} type="button" onClick={() => setAttempt(a => a + 1)}>{copy.retry}</button>}</main>;
-  return <main className={s.workspace} id="main-content"><WorkspaceNav user={user}/>
-    {pathname === "/workspace" && <h1>{copy.overview}</h1>}{children}</main>;
+  return <WorkspaceScopeProvider><main className={s.workspace} id="main-content"><WorkspaceNav user={user}/>
+    {pathname === "/workspace" && <h1>{copy.overview}</h1>}{children}</main></WorkspaceScopeProvider>;
 }
