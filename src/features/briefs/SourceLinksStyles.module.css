@@ -1,0 +1,32 @@
+.sources {
+  display: grid;
+  gap: var(--neth-gap-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.sources li { min-width: 0; overflow-wrap: anywhere; }
+
+.title {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration-color: var(--line);
+  text-underline-offset: .17em;
+}
+
+.title:hover, .title:focus-visible { text-decoration-color: var(--accent); }
+.title svg { color: var(--accent); vertical-align: -.12em; }
+
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--neth-gap-xs) var(--neth-gap-md);
+  margin-block-start: var(--neth-gap-xs);
+  color: var(--muted);
+  font-size: var(--neth-font-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.metadata:empty { display: none; }

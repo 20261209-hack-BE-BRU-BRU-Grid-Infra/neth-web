@@ -1,0 +1,186 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
+import { Button, Icon, IconButton } from "neth-web-ui-components";
+import type { Locale } from "@/features/preferences/locale";
+import { briefCopy } from "./copy";
+import type { BriefSlide } from "./evidence";
+import { SourceLinks } from "./SourceLinks";
+import styles from "./PresentationViewer.module.css";
+
+const en = {
+  slide: "Slide", previous: "Previous slide", next: "Next slide", present: "Present", exit: "Exit fullscreen",
+  print: "Print", empty: "This presentation has no slides.", fullscreenError: "Fullscreen is unavailable in this browser.",
+  kinds: {
+    summary: "Summary", observation: "Observation", forecast: "Forecast", recommendation: "Recommendation",
+    sources: "Sources", evidence_gap: "Evidence gap",
+  },
+};
+
+const controls: Record<Locale, typeof en> = {
+  en,
+  es: {
+    slide: "Diapositiva", previous: "Diapositiva anterior", next: "Diapositiva siguiente", present: "Presentar",
+    exit: "Salir de pantalla completa", print: "Imprimir", empty: "Esta presentación no tiene diapositivas.",
+    fullscreenError: "La pantalla completa no está disponible en este navegador.",
+    kinds: { summary: "Resumen", observation: "Observación", forecast: "Previsión", recommendation: "Recomendación",
+      sources: "Fuentes", evidence_gap: "Información sin verificar" },
+  },
+  de: {
+    slide: "Folie", previous: "Vorherige Folie", next: "Nächste Folie", present: "Präsentieren",
+    exit: "Vollbild beenden", print: "Drucken", empty: "Diese Präsentation enthält keine Folien.",
+    fullscreenError: "Der Vollbildmodus ist in diesem Browser nicht verfügbar.",
+    kinds: { summary: "Zusammenfassung", observation: "Beobachtung", forecast: "Prognose", recommendation: "Empfehlung",
+      sources: "Quellen", evidence_gap: "Fehlender Beleg" },
+  },
+  fr: {
+    slide: "Diapositive", previous: "Diapositive précédente", next: "Diapositive suivante", present: "Présenter",
+    exit: "Quitter le plein écran", print: "Imprimer", empty: "Cette présentation ne contient aucune diapositive.",
+    fullscreenError: "Le plein écran est indisponible dans ce navigateur.",
+    kinds: { summary: "Synthèse", observation: "Observation", forecast: "Prévision", recommendation: "Recommandation",
+      sources: "Sources", evidence_gap: "Information à vérifier" },
+  },
+  it: {
+    slide: "Diapositiva", previous: "Diapositiva precedente", next: "Diapositiva successiva", present: "Presenta",
+    exit: "Esci da schermo intero", print: "Stampa", empty: "Questa presentazione non contiene diapositive.",
+    fullscreenError: "La modalità a schermo intero non è disponibile in questo browser.",
+    kinds: { summary: "Sintesi", observation: "Osservazione", forecast: "Previsione", recommendation: "Raccomandazione",
+      sources: "Fonti", evidence_gap: "Informazione da verificare" },
+  },
+};
+
+interface SlideContentProps {
+  slide: BriefSlide;
+  locale: Locale;
+  index: number;
+  count: number;
+}
+
+function SlideContent({ slide, locale, index, count }: SlideContentProps) {
+  const copy = controls[locale];
+  return <>
+    <header className={styles.slideHeader}>
+      <span className={styles.kind}>{copy.kinds[slide.kind]}</span>
+      <span className={styles.position}>{index + 1} / {count}</span>
+    </header>
+    <div className={styles.finding}>
+      <h2>{slide.title}</h2>
+      {slide.body && <p className={styles.body}>{slide.body}</p>}
+    </div>
+    {slide.sources.length > 0 && <div className={styles.sources}>
+      <h3>{briefCopy[locale].sources}</h3>
+      <SourceLinks sources={slide.sources} locale={locale} />
+    </div>}
+  </>;
+}
+
+export function PresentationViewer({ title, slides, locale }: { title: string; slides: BriefSlide[]; locale: Locale }) {
+  const viewer = useRef<HTMLElement>(null);
+  const stageId = useId();
+  const [selected, setSelected] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState(false);
+  const [printRoot, setPrintRoot] = useState<HTMLElement | null>(null);
+  const index = Math.min(selected, Math.max(0, slides.length - 1));
+  const current = slides[index];
+  const hasSlides = slides.length > 0;
+  const copy = controls[locale];
+
+  useEffect(() => {
+    setPrintRoot(document.body);
+    const syncFullscreen = () => setFullscreen(document.fullscreenElement === viewer.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  useEffect(() => {
+    if (!printRoot || !hasSlides) return;
+    printRoot.classList.add(styles.printHost);
+    return () => printRoot.classList.remove(styles.printHost);
+  }, [printRoot, hasSlides]);
+
+  function navigate(event: KeyboardEvent<HTMLElement>) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+    const destinations: Record<string, number> = {
+      ArrowLeft: index - 1, PageUp: index - 1, ArrowRight: index + 1, PageDown: index + 1, Home: 0, End: slides.length - 1,
+    };
+    const destination = destinations[event.key];
+    if (typeof destination !== "number") return;
+    event.preventDefault();
+    const next = Math.max(0, Math.min(slides.length - 1, destination));
+    setSelected(next);
+    if (event.target instanceof HTMLElement && event.target.closest("[data-slide-index]")) {
+      viewer.current?.querySelector<HTMLButtonElement>(`[data-slide-index="${next}"]`)?.focus();
+    }
+  }
+
+  async function toggleFullscreen() {
+    const element = viewer.current;
+    if (!element) return;
+    setFullscreenError(false);
+    try {
+      if (document.fullscreenElement === element) await document.exitFullscreen();
+      else {
+        await element.requestFullscreen();
+        element.focus();
+      }
+    } catch {
+      setFullscreenError(true);
+    }
+  }
+
+  if (!current) return <p>{copy.empty}</p>;
+
+  return <>
+    <section ref={viewer} className={styles.viewer} aria-label={title} tabIndex={0} onKeyDown={navigate}>
+      <div className={styles.toolbar}>
+        <div className={styles.deckLabel}>
+          <Icon name="layers" size={18} />
+          <span>{fullscreen ? title : briefCopy[locale].slides}</span>
+        </div>
+        <div className={styles.actions}>
+          <Button variant="ghost" onClick={() => window.print()}>{copy.print}</Button>
+          <Button data-action="present" onClick={toggleFullscreen}>
+            <Icon name={fullscreen ? "close" : "play"} size={16} /> {fullscreen ? copy.exit : copy.present}
+          </Button>
+        </div>
+      </div>
+      {fullscreenError && <p className={styles.error} role="alert">{copy.fullscreenError}</p>}
+      <div className={styles.workspace}>
+        <nav className={styles.filmstrip} aria-label={briefCopy[locale].slides}>
+          {slides.map((slide, position) =>
+            <button key={position} type="button" className={styles.thumbnail} data-slide-index={position}
+              aria-controls={stageId} aria-current={position === index ? "step" : undefined}
+              aria-label={`${copy.slide} ${position + 1}, ${slide.title}`} onClick={() => setSelected(position)}>
+              <span className={styles.caption}><span>{position + 1}</span> {copy.kinds[slide.kind]}</span>
+              <span className={styles.thumbTitle}>{slide.title}</span>
+            </button>
+          )}
+        </nav>
+        <div className={styles.main}>
+          <article id={stageId} className={styles.stage} data-slide-kind={current.kind}>
+            <SlideContent slide={current} locale={locale} index={index} count={slides.length} />
+          </article>
+          <div className={styles.navigation}>
+            <IconButton icon="arrow-left" label={copy.previous} placement="top" data-action="previous-slide"
+              disabled={index === 0} onClick={() => setSelected(index - 1)} />
+            <span className={styles.counter} aria-live="polite" aria-atomic="true">
+              {copy.slide} {index + 1} / {slides.length}
+              <span className={styles.visuallyHidden}> — {current.title}</span>
+            </span>
+            <IconButton icon="arrow-right" label={copy.next} placement="top" data-action="next-slide"
+              disabled={index === slides.length - 1} onClick={() => setSelected(index + 1)} />
+          </div>
+        </div>
+      </div>
+    </section>
+    {printRoot && createPortal(<div className={styles.printDeck} lang={locale}>
+      {slides.map((slide, position) => <article key={position}>
+        <p className={styles.printTitle}>{title}</p>
+        <SlideContent slide={slide} locale={locale} index={position} count={slides.length} />
+      </article>)}
+    </div>, printRoot)}
+  </>;
+}
