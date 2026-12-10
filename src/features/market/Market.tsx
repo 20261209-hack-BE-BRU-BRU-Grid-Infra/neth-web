@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SharedMarketLayout } from "neth-web-ui-canvas";
 import { CostSensitivity } from "neth-web-ui-3d";
 import { Button, Icon } from "neth-web-ui-components";
 import { usePreferences } from "@/features/preferences/Preferences";
@@ -41,5 +42,6 @@ export function Market() {
       </div>
       <CostSensitivity locale={locale} />
     </>}
+    <SharedMarketLayout locale={locale} />
   </section>;
 }
