@@ -1,6 +1,12 @@
 export type User = { name: string; role: string };
 export type AuthError = "invalid" | "unavailable";
 
+const canvasInvite = /^#canvas=[\da-fA-F]{8}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{12}\.[A-Za-z\d_-]{43}$/;
+
+export function authDestination(path: "/login" | "/workspace", fragment: string): string {
+  return canvasInvite.exec(fragment)?.[0] === fragment ? path + fragment : path;
+}
+
 export async function signIn(credentials?: { username: string; password: string }): Promise<AuthError | null> {
   try {
     const response = await fetch(credentials ? "/api/auth/login" : "/api/auth/demo", {

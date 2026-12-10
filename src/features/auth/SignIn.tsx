@@ -6,7 +6,7 @@ import { Icon } from "neth-web-ui-components";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { COPY } from "@/features/shell/copy";
 import s from "@/features/shell/ShellStyles.module.css";
-import { signIn, type AuthError } from "./session";
+import { authDestination, signIn, type AuthError } from "./session";
 
 export function SignIn({ showForm = false }: { showForm?: boolean }) {
   const { locale } = usePreferences();
@@ -19,7 +19,7 @@ export function SignIn({ showForm = false }: { showForm?: boolean }) {
     setBusy(true);
     setError(null);
     const result = await signIn(credentials);
-    if (!result) { router.replace("/workspace"); return; }
+    if (!result) { router.replace(authDestination("/workspace", window.location.hash)); return; }
     setError(result);
     setBusy(false);
   }

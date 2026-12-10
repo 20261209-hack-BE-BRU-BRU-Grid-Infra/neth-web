@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "neth-web-ui-components";
-import { readUser, type User } from "@/features/auth/session";
+import { authDestination, readUser, type User } from "@/features/auth/session";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { COPY } from "./copy";
 import s from "./ShellStyles.module.css";
@@ -46,7 +46,7 @@ export function Workspace({ children }: { children: ReactNode }) {
     readUser(abort.signal).then(user => {
       if (abort.signal.aborted) return;
       setUser(user);
-      if (!user) router.replace("/login");
+      if (!user) router.replace(authDestination("/login", window.location.hash));
     }).catch(() => { if (!abort.signal.aborted) { setUser(null); setError(true); } });
     return () => abort.abort();
   }, [attempt, router, pathname]);

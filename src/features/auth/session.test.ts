@@ -1,6 +1,16 @@
 import strict from "node:assert/strict";
 import { test } from "node:test";
-import { readUser, signIn } from "./session";
+import { authDestination, readUser, signIn } from "./session";
+
+test("a canvas invitation survives both same-origin sign-in hops", () => {
+  const invite = "#canvas=dc654888-614a-4255-8d71-267cf2119afe." + "_".repeat(43);
+  for (const path of ["/login", "/workspace"] as const) {
+    strict.equal(authDestination(path, invite), path + invite);
+    for (const invalid of ["", "#//example.invalid", "#redirect=https://example.invalid", invite.slice(0, -1), invite + "\n"]) {
+      strict.equal(authDestination(path, invalid), path);
+    }
+  }
+});
 
 test("demo signs in without transmitting a demo password", async (t) => {
   let path: unknown;
