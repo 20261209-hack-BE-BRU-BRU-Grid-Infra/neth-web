@@ -32,6 +32,14 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isMaterial = (value: unknown): value is Material =>
   typeof value === "string" && (value === "power_market" || Object.hasOwn(sectors, value));
 
+export function isUnavailableAggregate(value: unknown, country: MarketCode) {
+  if (!isRecord(value) || value.country !== country || !Array.isArray(value.signals) || value.signals.length ||
+      !Array.isArray(value.source_status) || value.source_status.length !== 1) return false;
+  const status = value.source_status[0];
+  return isRecord(status) && Object.keys(status).length === 2 &&
+    status.source === "Market signals" && status.status === "unavailable";
+}
+
 function publisherUrl(value: unknown, material: Material, country: MarketCode): string {
   if (typeof value !== "string") throw new Error("Missing publisher link");
   const url = new URL(value);

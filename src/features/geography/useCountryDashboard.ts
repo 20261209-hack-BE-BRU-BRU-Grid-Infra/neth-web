@@ -1,9 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fetchCountryDashboard } from "./fetchCountryDashboard";
 import { type MarketCode, type MarketSnapshot, parseMarket } from "./model";
 
 type Result = { data?: MarketSnapshot; problem?: "signIn" | "unavailable" };
+
+export async function readCountryDashboard(country: MarketCode, signal: AbortSignal): Promise<Result> {
+  const { status, body } = await fetchCountryDashboard(country, signal);
+  if (status === 401) return { problem: "signIn" };
+  if (status === 403) throw new Error("Market access denied");
+  const data = parseMarket(body, country);
+  if (!Object.keys(data.entries).length) throw new Error("No market feeds");
+  return { data };
+}
 
 export function useCountryDashboard(country: MarketCode) {
   const [attempt, setAttempt] = useState(0);
@@ -12,17 +22,7 @@ export function useCountryDashboard(country: MarketCode) {
   useEffect(() => {
     const request = new AbortController();
     setLoading(true);
-    async function read() {
-      const response = await fetch(`/api/dashboard?country=${country}`, {
-        credentials: "same-origin", cache: "no-store", signal: request.signal,
-      });
-      if (response.status === 401) return { problem: "signIn" } as const;
-      if (!response.ok) throw new Error("Market unavailable");
-      const data = parseMarket(await response.json(), country);
-      if (!Object.keys(data.entries).length) throw new Error("No market feeds");
-      return { data };
-    }
-    read().then(next => {
+    readCountryDashboard(country, request.signal).then(next => {
       if (!request.signal.aborted) setResult(next);
     }).catch(() => {
       if (!request.signal.aborted) setResult({ problem: "unavailable" });
