@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { Icon } from "neth-web-ui-components";
 import { SignIn } from "@/features/auth/SignIn";
 import { usePreferences } from "@/features/preferences/Preferences";
@@ -19,8 +18,8 @@ export function Landing() {
   const copy = COPY[locale];
   return <main id="main-content" className={s.page}>
     <section className={s.hero}>
-      <Image className={s.heroImage} alt={copy.imageAlt} src="/deck/transmission.jpg" width={960} height={640} sizes="100vw" preload />
-      <div className={s.heroShade}/>
+      <img className={s.heroImage} alt={copy.imageAlt} src="/deck/transmission.jpg" width={960} height={640} fetchPriority="high" decoding="sync" />
+      <div className={s.heroShade} aria-hidden="true"/>
       <div className={s.heroContent}>
         <p className={s.kicker}><span className={s.indicator}/>{copy.market}</p>
         <h1>{copy.title}</h1>
