@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { isLocale } from "@/features/preferences/locale";
 import { deckCopy, type DeckLocale } from "./copy";
+import { DemoCapture } from "./DemoCapture";
 import { pilotCopy } from "./pilotCopy";
 import styles from "./DeckStyles.module.css";
 
@@ -24,7 +25,7 @@ function bindNavigation(change: (update: (current: number) => number) => void) {
   function navigate(event: KeyboardEvent) {
     if (event.defaultPrevented || event.metaKey || event.altKey || event.ctrlKey) return;
     const target = event.target;
-    if (target instanceof HTMLElement && (target.isContentEditable || target.closest("select, input, textarea, iframe"))) return;
+    if (target instanceof HTMLElement && (target.isContentEditable || target.closest("select, input, textarea, iframe, dialog[open]"))) return;
     if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
       change(() => event.key === "Home" ? 0 : kinds.length - 1);
@@ -102,7 +103,7 @@ function SlideVisual({ locale, kind }: { locale: DeckLocale; kind: (typeof kinds
   const base = deckCopy[locale];
   const pilot = pilotCopy[locale];
   if (kind === "cover") return <GridPhoto locale={locale} />;
-  if (kind === "video") return <EmbeddedVideo locale={locale} />;
+  if (kind === "video") return <div className={styles.demoMedia}><DemoCapture locale={locale} /><EmbeddedVideo locale={locale} /></div>;
   if (kind === "workflow") return <ol className={styles.diagram}>{base.stages.map((stage) => <li key={stage}>{stage}</li>)}</ol>;
   if (kind === "signal") return (
     <div className={styles.evidence}>

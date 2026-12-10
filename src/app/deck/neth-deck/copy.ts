@@ -23,7 +23,7 @@ const en = {
     { label: "Questions from the field", title: "What does my team need to know today?", body: "Buyers watch delivery times, product teams track market changes, and partner managers prepare for meetings with balancing service providers." },
     { label: "Workflow", title: "From a market signal to a decision", body: "Neth links a signal to its source and date. The team can inspect the evidence before deciding whether to adjust the procurement schedule." },
     { label: "Evaluation", title: "Can a reviewer stand behind the answer?", body: "Can they trace each claim? Does it accurately reflect the source? Can they tell what changed since the previous briefing?" },
-    { label: "Demo", title: "Bring your own market question", body: "Open the video, then return to Neth. Ask about a product or market and inspect the sources behind its answer." },
+    { label: "Demo", title: "Bring your own market question", body: "Examine a source in the demo screenshot. Then open Neth, ask about your market, and follow the evidence behind the answer." },
   ],
 } as const;
 
@@ -50,7 +50,7 @@ const es = {
     { label: "Preguntas de los equipos", title: "¿Qué necesita saber hoy mi equipo?", body: "Compras sigue los plazos de entrega, los equipos de producto observan los cambios del mercado y los responsables de alianzas preparan reuniones con proveedores de servicios de balance." },
     { label: "Flujo de trabajo", title: "De la señal del mercado a la decisión", body: "Neth enlaza cada señal con su fuente y su fecha. El equipo revisa las pruebas antes de decidir si ajusta el calendario de compras." },
     { label: "Evaluación", title: "¿Se sostiene la respuesta al comprobarla?", body: "¿Se puede rastrear cada afirmación? ¿Refleja fielmente la fuente? ¿Queda claro qué ha cambiado desde el informe anterior?" },
-    { label: "Demostración", title: "Plantea tu propia pregunta sobre el mercado", body: "Abre el vídeo y vuelve a Neth. Pregunta por un producto o un mercado y consulta las fuentes que respaldan la respuesta." },
+    { label: "Demostración", title: "Plantea tu propia pregunta sobre el mercado", body: "Examina una fuente en la captura de la demostración. Después, abre Neth, pregunta por tu mercado y consulta las pruebas que respaldan la respuesta." },
   ],
 } as const;
 

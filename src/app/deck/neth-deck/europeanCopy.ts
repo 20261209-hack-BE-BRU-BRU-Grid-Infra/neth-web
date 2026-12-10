@@ -49,7 +49,7 @@ export const europeanCopy = {
       {
         label: "Demo",
         title: "Stellen Sie Ihre eigene Marktfrage",
-        body: "Starten Sie das Video. Wechseln Sie anschließend zu Neth, stellen Sie eine Frage zu einem Produkt oder Markt und prüfen Sie die Quellen der Antwort.",
+        body: "Sehen Sie sich im Screenshot die Quelle an. Öffnen Sie anschließend Neth, stellen Sie eine Frage zu Ihrem Markt und prüfen Sie die Belege für die Antwort.",
       },
     ],
   },
@@ -103,7 +103,7 @@ export const europeanCopy = {
       {
         label: "Démonstration",
         title: "Posez votre propre question sur le marché",
-        body: "Lancez la vidéo, puis revenez dans Neth. Posez une question sur un produit ou un marché et consultez les sources de la réponse.",
+        body: "Examinez la source dans la capture d’écran. Ouvrez ensuite Neth, posez une question sur votre marché et consultez les éléments qui étayent la réponse.",
       },
     ],
   },
@@ -157,7 +157,7 @@ export const europeanCopy = {
       {
         label: "Demo",
         title: "Fai una domanda sul tuo mercato",
-        body: "Avvia il video, poi torna a Neth. Fai una domanda su un prodotto o su un mercato e consulta le fonti della risposta.",
+        body: "Esamina la fonte nella schermata della demo. Poi apri Neth, fai una domanda sul tuo mercato e verifica le fonti su cui si basa la risposta.",
       },
     ],
   },

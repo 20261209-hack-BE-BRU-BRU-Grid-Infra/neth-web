@@ -173,6 +173,21 @@
 .video { display: grid; justify-items: center; align-content: center; gap: var(--unit); padding: 1.1rem; min-height: 15rem; }
 .video iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: .7rem; }
 .videoInfo { display: grid; justify-items: center; gap: .4rem; color: var(--muted); font-size: .85rem; text-align: center; }
+.capture { display: grid; gap: .6rem; margin: 0; }
+.captureButton { padding: 0; overflow: hidden; text-align: start; cursor: zoom-in; border: .0625rem solid var(--line); border-radius: 1rem; background: var(--panel); color: var(--ink); }
+.captureButton img { display: block; width: 100%; height: auto; }
+.captureButton span { display: block; padding: .65rem .9rem; border-top: .0625rem solid var(--line); font-size: .85rem; text-decoration: underline; text-underline-offset: .15em; }
+.capture figcaption { color: var(--muted); font-size: .85rem; line-height: 1.45; }
+.captureDialog { width: min(96vw, 88rem); max-width: 96vw; max-height: 94dvh; padding: .75rem; margin: auto; border: .0625rem solid var(--line); border-radius: 1rem; background: var(--panel); color: var(--ink); }
+.captureDialog::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.dialogBar { display: flex; justify-content: space-between; gap: .75rem; align-items: center; padding: .2rem .12rem .7rem; }
+.dialogBar p { margin: 0; font-size: .9rem; line-height: 1.4; }
+.dialogBar button { flex: none; min-height: 2.75rem; padding: .5rem .8rem; border: .0625rem solid var(--line); border-radius: var(--pill); background: var(--surface); color: var(--ink); cursor: pointer; }
+.fullCapture { width: 100%; max-height: 70dvh; overflow: auto; overscroll-behavior: contain; }
+.fullCapture img { display: block; width: 100%; min-width: 42rem; height: auto; }
+.demoMedia { display: grid; gap: 1rem; }
+.demoMedia .video { min-height: 0; gap: .6rem; padding: .85rem; }
+.demoMedia .playButton { margin: 0; }
 .cta, .playButton { margin-top: var(--unit); border-color: var(--accent); font-weight: 650; }
 .navigation { border-top: .0625rem solid var(--line); padding-block-start: .75rem; }
 .pips { display: flex; align-items: center; flex: 1; }
