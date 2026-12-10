@@ -6,5 +6,5 @@ import { usePreferences } from "@/features/preferences/Preferences";
 
 export default function ChatPage() {
   const {locale} = usePreferences();
-  return <NethChat locale={locale} Icon={Icon} />;
+  return <NethChat locale={locale} Icon={Icon} headingLevel={1} />;
 }

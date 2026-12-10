@@ -53,5 +53,5 @@ export function Workspace({ children }: { children: ReactNode }) {
   if (!user) return <main id="main-content" className={s.page} aria-live="polite"><p>{error ? copy.unavailable : copy.loading}</p>
     {error && <button className={s.secondary} type="button" onClick={() => setAttempt(a => a + 1)}>{copy.retry}</button>}</main>;
   return <main className={s.workspace} id="main-content"><WorkspaceNav user={user}/>
-    <h1>{pathname === "/workspace/chat" ? copy.chat : copy.overview}</h1>{children}</main>;
+    {pathname === "/workspace" && <h1>{copy.overview}</h1>}{children}</main>;
 }
