@@ -11,10 +11,11 @@
   },
   "dependencies": {
     "neth-web-ui-3d": "file:vendor/neth-web-ui-3d-0.1.1.tgz",
-    "neth-web-ui-canvas": "file:vendor/neth-web-ui-canvas-0.1.0-a34f2b9.tgz",
-    "neth-web-ui-chat": "file:vendor/neth-web-ui-chat-0.1.7.tgz",
-    "neth-web-ui-components": "file:vendor/neth-web-ui-components-0.1.0.tgz",
+    "neth-web-ui-canvas": "file:vendor/neth-web-ui-canvas-0.2.0-7803841b.tgz",
+    "neth-web-ui-chat": "file:vendor/neth-web-ui-chat-0.2.0-95387798.tgz",
+    "neth-web-ui-components": "file:vendor/neth-web-ui-components-0.2.0-014ef095.tgz",
     "next": "16.5.1",
+    "pptxgenjs": "4.0.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -36,5 +37,8 @@
   "trustedDependencies": [
     "sharp",
     "unrs-resolver"
-  ]
+  ],
+  "overrides": {
+    "image-size": "2.0.4"
+  }
 }
