@@ -6,11 +6,11 @@ import type { DeckLocale } from "./copy";
 import styles from "./DeckStyles.module.css";
 
 const captureCopy = {
-  en: { caption: "In the demo, the EU copper production indicator links to Eurostat. October 2026 is the reference month. The publication date is unavailable.", enlarge: "Enlarge screenshot", close: "Close screenshot" },
-  es: { caption: "En la demo, el indicador de producción de cobre de la UE enlaza con Eurostat. Octubre de 2026 es el mes de referencia. La fecha de publicación no está disponible.", enlarge: "Ampliar captura", close: "Cerrar captura" },
-  de: { caption: "In der Demo verweist der Indikator zur Kupferproduktion in der EU auf Eurostat. Der Bezugsmonat ist Oktober 2026. Ein Veröffentlichungsdatum liegt nicht vor.", enlarge: "Screenshot vergrößern", close: "Screenshot schließen" },
-  fr: { caption: "Dans la démo, l’indicateur de production de cuivre de l’UE renvoie à Eurostat. Octobre 2026 est le mois de référence. La date de publication est indisponible.", enlarge: "Agrandir la capture", close: "Fermer la capture" },
-  it: { caption: "Nella demo, l’indicatore della produzione di rame nell’UE rimanda a Eurostat. Il mese di riferimento è ottobre 2026. La data di pubblicazione non è disponibile.", enlarge: "Ingrandisci schermata", close: "Chiudi schermata" },
+  en: { caption: "Eurostat reports the EU producer price index for the copper industry (2021 = 100). The October 2026 value is flagged as imputed. The source gives no publication date.", enlarge: "Enlarge screenshot", close: "Close screenshot" },
+  es: { caption: "Eurostat publica el índice de precios de producción de la industria del cobre de la UE (2021 = 100). El valor de octubre de 2026 figura como imputado. La fuente no indica la fecha de publicación.", enlarge: "Ampliar captura", close: "Cerrar captura" },
+  de: { caption: "Eurostat veröffentlicht den EU-Erzeugerpreisindex für die Kupferindustrie (2021 = 100). Der Wert für Oktober 2026 ist als imputiert gekennzeichnet. Die Quelle nennt kein Veröffentlichungsdatum.", enlarge: "Screenshot vergrößern", close: "Screenshot schließen" },
+  fr: { caption: "Eurostat publie l’indice des prix à la production de l’industrie du cuivre dans l’UE (2021 = 100). La valeur d’octobre 2026 a été imputée. La source ne précise pas la date de publication.", enlarge: "Agrandir la capture", close: "Fermer la capture" },
+  it: { caption: "Eurostat pubblica l’indice dei prezzi alla produzione dell’industria del rame nell’UE (2021 = 100). Il valore di ottobre 2026 è stato imputato. La fonte non indica la data di pubblicazione.", enlarge: "Ingrandisci schermata", close: "Chiudi schermata" },
 };
 
 const capture = { src: "/deck/market-evidence.png", width: 1276, height: 830 } as const;
