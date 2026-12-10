@@ -1,5 +1,5 @@
-import { Market } from "@/features/market/Market";
+import { WorkspaceOverview } from "@/features/shell/WorkspaceOverview";
 
 export default function MarketPage() {
-  return <Market/>;
+  return <WorkspaceOverview/>;
 }
