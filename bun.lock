@@ -7,7 +7,7 @@
       "dependencies": {
         "neth-web-ui-3d": "file:vendor/neth-web-ui-3d-0.1.1.tgz",
         "neth-web-ui-canvas": "file:vendor/neth-web-ui-canvas-0.2.1-9e808323.tgz",
-        "neth-web-ui-chat": "file:vendor/neth-web-ui-chat-0.2.4-535ad909.tgz",
+        "neth-web-ui-chat": "file:vendor/neth-web-ui-chat-0.2.5-9e7f67a6.tgz",
         "neth-web-ui-components": "file:vendor/neth-web-ui-components-0.2.0-014ef095.tgz",
         "next": "16.5.1",
         "pptxgenjs": "4.0.1",
@@ -271,7 +271,7 @@
 
     "neth-web-ui-canvas": ["neth-web-ui-canvas@vendor/neth-web-ui-canvas-0.2.1-9e808323.tgz", { "dependencies": { "next": "16.5.1", "react": "19.3.1", "react-dom": "19.3.1" } }, "sha512-xX7gDT+3R5HjoDzPyONg+IEQlca/z3QkURd84zBwDniUqSdJe4cln7fVCVH64yzc3GqNBzYGvkfJHlaFn8LS3A=="],
 
-    "neth-web-ui-chat": ["neth-web-ui-chat@vendor/neth-web-ui-chat-0.2.4-535ad909.tgz", { "peerDependencies": { "react": ">=19.0.0 <20" } }, "sha512-V4CtiQlol8JVC4/E3btP9FoP1ii4aIGj82VmGpXsONoYtfEzPZwAgf5FfR9KIzJighiAmBbgIxxKN54oc5vw6A=="],
+    "neth-web-ui-chat": ["neth-web-ui-chat@vendor/neth-web-ui-chat-0.2.5-9e7f67a6.tgz", { "peerDependencies": { "react": ">=19.0.0 <20" } }, "sha512-W7eybQPdMKlJDHURrgrWEPJTo8ME2Rgsk2zYhLfiCikezhIGJcv1g3X1lHTWTWW4rYdK20W1qcl59s0sszindw=="],
 
     "neth-web-ui-components": ["neth-web-ui-components@vendor/neth-web-ui-components-0.2.0-014ef095.tgz", { "peerDependencies": { "react": ">=19.0.0 <20" } }, "sha512-6ArwFDnYzL0LVcPgc5WAc3zrVSP9XPk4VbN3FMV21asdUbaBn74MRqAVxcHf25pI/l39pD1ywvSq091OYi5GQg=="],
 
