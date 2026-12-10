@@ -20,6 +20,7 @@
 }
 
 .deckLabel, .actions { gap: var(--neth-gap-sm); }
+.actions { flex-wrap: wrap; min-width: 0; }
 .deckLabel { min-width: 0; font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
 .deckLabel svg { flex-shrink: 0; color: var(--neth-accent); }
 .error { margin: var(--neth-gap-md); color: var(--neth-danger); }
@@ -130,6 +131,9 @@
 .body { max-width: 75ch; line-height: 1.5; font-size: clamp(1rem, 1.5vw, 1.26rem); white-space: pre-wrap; }
 .sources { display: grid; gap: .65rem; border-top: 1px solid var(--neth-border); padding-top: var(--neth-gap-md); }
 .sources h3 { color: var(--neth-muted); font-size: var(--neth-font-small); }
+.additionalSources { padding: .75rem var(--neth-panel-padding); border-top: 1px solid var(--neth-border); }
+.additionalSources summary { width: fit-content; max-width: 100%; padding-block: .4rem; cursor: pointer; font-weight: 650; }
+.sourceOrigin { margin-block: .4rem .75rem; color: var(--neth-muted); font-size: var(--neth-font-small); }
 .navigation { justify-content: center; gap: var(--neth-gap-md); padding-top: var(--neth-gap-md); }
 .navigation button:disabled { cursor: default; }
 .counter { color: var(--neth-muted); font-size: var(--neth-font-small); }
@@ -191,6 +195,9 @@
   .printDeck .finding h2 { max-width: none; font-size: 22pt; break-after: avoid-page; }
   .printDeck .body { margin-block-start: .6rem; font-size: 12pt; }
   .printDeck .sources { display: block; }
+  .printAppendix { margin: 0 1rem; padding-block-start: .75rem; border-top: 1px solid var(--neth-border); }
+  .printAppendix h2 { font-size: 14pt; break-after: avoid-page; }
+  .printAppendix .sourceOrigin { break-after: avoid-page; }
   .printDeck ul { display: block; }
   .printDeck li { margin-block-start: .5rem; break-inside: avoid-page; }
   .printDeck a[href]::after { content: " (" attr(href) ")"; font-size: 9pt; font-weight: 400; }

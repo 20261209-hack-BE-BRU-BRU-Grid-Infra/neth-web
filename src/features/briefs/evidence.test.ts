@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readBriefEvidence, readPresentationSlides, safeCitationUrl } from "./evidence";
+import { readAdditionalPresentationSources, readBriefEvidence, readPresentationSlides, safeCitationUrl } from "./evidence";
 
 const report = {
   label: "The Transmission Grid Investment and Supply Chain Assessment Report 2026",
@@ -84,6 +84,38 @@ test("legacy dates, genuine quarter hours, and publication dates remain distinct
   assert.equal(publication.publishedAt, report.published_at);
   assert.equal(publication.sourceDate, archived.date);
   assert.equal(publication.observedAt, undefined);
+});
+
+test("presentation-level sources stay apart from an evidence gap and retain distinct periods on a shared URL", () => {
+  const localized = { ...reference, country: "EU", geo: "EU27_2020" };
+  const previous = { ...localized, observed_at: "2026-09-01", date: "2026-09-01" };
+  const body = {
+    slides: [evidenceGap, { title: "Dernière observation", body: reference.label, type: "observation", sources: [localized] }],
+    sources: [report, localized, previous, report],
+  };
+  const slides = readPresentationSlides(body);
+  const additional = readAdditionalPresentationSources(body, slides);
+  assert.deepEqual(slides[0].sources, []);
+  assert.equal(slides[0].kind, "evidence_gap");
+  assert.deepEqual(slides[1].sources.map(source => source.referencePeriod), ["2026-10"]);
+  assert.equal(additional.length, 2);
+  assert.equal(additional[0].title, report.label);
+  assert.equal(additional[0].url, report.url);
+  assert.equal(additional[0].publishedAt, report.published_at);
+  assert.equal(additional[1].title, reference.label);
+  assert.equal(additional[1].url, reference.url);
+  assert.equal(additional[1].country, "EU");
+  assert.equal(additional[1].geo, "EU27_2020");
+  assert.equal(additional[1].referencePeriod, "2026-09");
+});
+
+test("missing or malformed presentation inventories never produce partial additional citations", () => {
+  const body = { slides: [evidenceGap] };
+  const slides = readPresentationSlides(body);
+  assert.deepEqual(readAdditionalPresentationSources(body, slides), []);
+  assert.deepEqual(readAdditionalPresentationSources({ ...body, sources: [report, {}] }, slides), []);
+  const invalid = { slides: [{ title: "Incomplete finding" }], sources: [report] };
+  assert.deepEqual(readAdditionalPresentationSources(invalid, readPresentationSlides(invalid)), []);
 });
 
 test("invalid or credentialed destinations are inert and citation titles remain available", () => {

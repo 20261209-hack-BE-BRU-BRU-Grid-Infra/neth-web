@@ -10,7 +10,7 @@ import type { WorkspaceItem } from "@/features/scope/types";
 import { ArtifactNotes } from "./ArtifactNotes";
 import { BriefEvidence } from "./BriefEvidence";
 import { briefCopy } from "./copy";
-import { readPresentationSlides } from "./evidence";
+import { readAdditionalPresentationSources, readPresentationSlides } from "./evidence";
 import { PresentationViewer } from "./PresentationViewer";
 import s from "./Briefs.module.css";
 
@@ -135,6 +135,7 @@ function ScopedDocument({ metadata, kind, project }: { metadata: WorkspaceItem; 
   const sourceChat = chats.find(chat => chat.id === item.body.chat_id);
   const sourceBrief = documents.find(row => row.kind === "brief" && row.id === item.body.brief_id);
   const relatedDecks = kind === "brief" ? documents.filter(row => row.kind === "presentation" && row.parent_id === id) : [];
+  const slides = kind === "presentation" ? readPresentationSlides(item.body) : [];
   const copiedRevision = typeof item.body.brief_revision === "number" ? item.body.brief_revision : null;
   const stale = sourceBrief && copiedRevision !== null && sourceBrief.revision > copiedRevision;
   const sourceTitle = typeof item.body.brief_title === "string" ? item.body.brief_title : sourceBrief?.title;
@@ -184,7 +185,8 @@ function ScopedDocument({ metadata, kind, project }: { metadata: WorkspaceItem; 
           {stale && <p>{t.newerDeck}</p>}
         </div>
       </div>}
-      <PresentationViewer title={item.title} locale={locale} slides={readPresentationSlides(item.body)}/>
+      <PresentationViewer title={item.title} locale={locale} slides={slides}
+        additionalSources={readAdditionalPresentationSources(item.body, slides)}/>
     </>}
     <ArtifactNotes item={item} locale={locale} onSaved={accept} onConflict={reload}/>
     {sourceChat && <Link className={s.origin} href={href(`/workspace/chat/${sourceChat.id}`)}>

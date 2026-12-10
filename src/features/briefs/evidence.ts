@@ -112,6 +112,22 @@ function readSlides(value: unknown): BriefSlide[] | null {
   return slides;
 }
 
+function sourceKey(source: BriefSource): string {
+  // A publisher may reuse one feed URL for multiple periods or markets.
+  return JSON.stringify([source.title, source.url, source.provider, source.country, source.geo,
+    source.observedAt, source.publishedAt, source.referencePeriod, source.sourceDate]);
+}
+
+function distinctSources(sources: BriefSource[], alreadyCited: BriefSource[] = []): BriefSource[] {
+  const seen = new Set(alreadyCited.map(sourceKey));
+  return sources.filter(source => {
+    const key = sourceKey(source);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function readBriefEvidence(content: unknown): BriefEvidence | null {
   if (!record(content) || typeof content.requires_review !== "boolean") return null;
   const answerId = nonempty(content.answer_id);
@@ -119,15 +135,16 @@ export function readBriefEvidence(content: unknown): BriefEvidence | null {
   const cards = readSlides(content.cards);
   const sources = readSources(content.sources === undefined ? [] : content.sources);
   if (!answerId || !text || !cards || !sources) return null;
-  // A feed URL can identify many different reference periods. Deduplicate the
-  // complete projected citation while retaining the inventory's original order.
-  const inventory = new Map<string, BriefSource>();
-  for (const source of [...sources, ...cards.flatMap(card => card.sources)]) {
-    inventory.set(JSON.stringify(source), source);
-  }
-  return { answerId, text, cards, sources: [...inventory.values()], requiresReview: content.requires_review };
+  const inventory = distinctSources([...sources, ...cards.flatMap(card => card.sources)]);
+  return { answerId, text, cards, sources: inventory, requiresReview: content.requires_review };
 }
 
 export function readPresentationSlides(content: unknown): BriefSlide[] {
   return record(content) ? readSlides(content.slides) ?? [] : [];
+}
+
+export function readAdditionalPresentationSources(body: unknown, slides: BriefSlide[]): BriefSource[] {
+  if (!record(body) || slides.length === 0 || !Array.isArray(body.slides) || body.slides.length !== slides.length) return [];
+  const inventory = readSources(body.sources);
+  return inventory ? distinctSources(inventory, slides.flatMap(slide => slide.sources)) : [];
 }

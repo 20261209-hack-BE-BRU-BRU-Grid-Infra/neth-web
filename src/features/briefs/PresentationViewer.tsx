@@ -5,13 +5,16 @@ import { createPortal } from "react-dom";
 import { Button, Icon, IconButton } from "neth-web-ui-components";
 import type { Locale } from "@/features/preferences/locale";
 import { briefCopy } from "./copy";
-import type { BriefSlide } from "./evidence";
+import type { BriefSlide, BriefSource } from "./evidence";
 import { SourceLinks } from "./SourceLinks";
 import styles from "./PresentationViewer.module.css";
 
 const en = {
   slide: "Slide", previous: "Previous slide", next: "Next slide", present: "Present", exit: "Exit fullscreen",
   print: "Print", empty: "This presentation has no slides.", fullscreenError: "Fullscreen is unavailable in this browser.",
+  download: "Download PowerPoint", preparing: "Preparing PowerPoint…", started: "PowerPoint download started.",
+  downloadError: "The PowerPoint file could not be prepared. Try downloading it again.",
+  additionalSources: "Additional presentation sources", sourceOrigin: "References saved with the source brief.",
   kinds: {
     summary: "Summary", observation: "Observation", forecast: "Forecast", recommendation: "Recommendation",
     sources: "Sources", evidence_gap: "Evidence gap",
@@ -24,6 +27,9 @@ const controls: Record<Locale, typeof en> = {
     slide: "Diapositiva", previous: "Diapositiva anterior", next: "Diapositiva siguiente", present: "Presentar",
     exit: "Salir de pantalla completa", print: "Imprimir", empty: "Esta presentación no tiene diapositivas.",
     fullscreenError: "La pantalla completa no está disponible en este navegador.",
+    download: "Descargar PowerPoint", preparing: "Preparando el archivo…", started: "Se ha iniciado la descarga de PowerPoint.",
+    downloadError: "No se ha podido preparar el archivo de PowerPoint. Vuelve a intentar la descarga.",
+    additionalSources: "Fuentes adicionales de la presentación", sourceOrigin: "Referencias guardadas con el informe de origen.",
     kinds: { summary: "Resumen", observation: "Observación", forecast: "Previsión", recommendation: "Recomendación",
       sources: "Fuentes", evidence_gap: "Información sin verificar" },
   },
@@ -31,6 +37,9 @@ const controls: Record<Locale, typeof en> = {
     slide: "Folie", previous: "Vorherige Folie", next: "Nächste Folie", present: "Präsentieren",
     exit: "Vollbild beenden", print: "Drucken", empty: "Diese Präsentation enthält keine Folien.",
     fullscreenError: "Der Vollbildmodus ist in diesem Browser nicht verfügbar.",
+    download: "PowerPoint herunterladen", preparing: "Datei wird vorbereitet…", started: "Der PowerPoint-Download wurde gestartet.",
+    downloadError: "Die PowerPoint-Datei konnte nicht erstellt werden. Versuchen Sie den Download erneut.",
+    additionalSources: "Weitere Quellen zur Präsentation", sourceOrigin: "Diese Quellen wurden mit dem zugrunde liegenden Kurzbericht gespeichert.",
     kinds: { summary: "Zusammenfassung", observation: "Beobachtung", forecast: "Prognose", recommendation: "Empfehlung",
       sources: "Quellen", evidence_gap: "Fehlender Beleg" },
   },
@@ -38,6 +47,9 @@ const controls: Record<Locale, typeof en> = {
     slide: "Diapositive", previous: "Diapositive précédente", next: "Diapositive suivante", present: "Présenter",
     exit: "Quitter le plein écran", print: "Imprimer", empty: "Cette présentation ne contient aucune diapositive.",
     fullscreenError: "Le plein écran est indisponible dans ce navigateur.",
+    download: "Télécharger le PowerPoint", preparing: "Préparation du fichier…", started: "Le téléchargement du PowerPoint a démarré.",
+    downloadError: "Impossible de préparer le fichier PowerPoint. Réessayez le téléchargement.",
+    additionalSources: "Sources complémentaires de la présentation", sourceOrigin: "Références enregistrées avec la note de synthèse d’origine.",
     kinds: { summary: "Synthèse", observation: "Observation", forecast: "Prévision", recommendation: "Recommandation",
       sources: "Sources", evidence_gap: "Information à vérifier" },
   },
@@ -45,6 +57,9 @@ const controls: Record<Locale, typeof en> = {
     slide: "Diapositiva", previous: "Diapositiva precedente", next: "Diapositiva successiva", present: "Presenta",
     exit: "Esci da schermo intero", print: "Stampa", empty: "Questa presentazione non contiene diapositive.",
     fullscreenError: "La modalità a schermo intero non è disponibile in questo browser.",
+    download: "Scarica PowerPoint", preparing: "Preparazione del file…", started: "Download di PowerPoint avviato.",
+    downloadError: "Impossibile preparare il file PowerPoint. Riprova a scaricarlo.",
+    additionalSources: "Fonti aggiuntive della presentazione", sourceOrigin: "Riferimenti salvati con il rapporto di origine.",
     kinds: { summary: "Sintesi", observation: "Osservazione", forecast: "Previsione", recommendation: "Raccomandazione",
       sources: "Fonti", evidence_gap: "Informazione da verificare" },
   },
@@ -75,12 +90,20 @@ function SlideContent({ slide, locale, index, count }: SlideContentProps) {
   </>;
 }
 
-export function PresentationViewer({ title, slides, locale }: { title: string; slides: BriefSlide[]; locale: Locale }) {
+interface PresentationViewerProps {
+  title: string;
+  slides: BriefSlide[];
+  locale: Locale;
+  additionalSources?: BriefSource[];
+}
+
+export function PresentationViewer({ title, slides, locale, additionalSources = [] }: PresentationViewerProps) {
   const viewer = useRef<HTMLElement>(null);
   const stageId = useId();
   const [selected, setSelected] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenError, setFullscreenError] = useState(false);
+  const [downloadState, setDownloadState] = useState<"idle" | "preparing" | "started" | "error">("idle");
   const [printRoot, setPrintRoot] = useState<HTMLElement | null>(null);
   const index = Math.min(selected, Math.max(0, slides.length - 1));
   const current = slides[index];
@@ -102,7 +125,7 @@ export function PresentationViewer({ title, slides, locale }: { title: string; s
 
   function navigate(event: KeyboardEvent<HTMLElement>) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+    if (event.target instanceof Element && event.target.closest("input, textarea, select, details, [contenteditable='true']")) return;
     const destinations: Record<string, number> = {
       ArrowLeft: index - 1, PageUp: index - 1, ArrowRight: index + 1, PageDown: index + 1, Home: 0, End: slides.length - 1,
     };
@@ -131,8 +154,24 @@ export function PresentationViewer({ title, slides, locale }: { title: string; s
     }
   }
 
+  async function downloadDeck() {
+    if (downloadState === "preparing") return;
+    setDownloadState("preparing");
+    try {
+      const { downloadPresentation } = await import("./export/powerpoint");
+      await downloadPresentation(title, slides, locale, additionalSources);
+      setDownloadState("started");
+    } catch {
+      setDownloadState("error");
+    }
+  }
+
   if (!current) return <p>{copy.empty}</p>;
 
+  const sourceInventory = additionalSources.length > 0 && <>
+    <p className={styles.sourceOrigin}>{copy.sourceOrigin}</p>
+    <SourceLinks sources={additionalSources} locale={locale} />
+  </>;
   return <>
     <section ref={viewer} className={styles.viewer} aria-label={title} tabIndex={0} onKeyDown={navigate}>
       <div className={styles.toolbar}>
@@ -142,11 +181,19 @@ export function PresentationViewer({ title, slides, locale }: { title: string; s
         </div>
         <div className={styles.actions}>
           <Button variant="ghost" onClick={() => window.print()}>{copy.print}</Button>
+          <Button variant="secondary" data-action="export-pptx" onClick={downloadDeck}
+            disabled={downloadState === "preparing"} aria-busy={downloadState === "preparing"}>
+            {downloadState === "preparing" ? copy.preparing : copy.download}
+          </Button>
           <Button data-action="present" onClick={toggleFullscreen}>
             <Icon name={fullscreen ? "close" : "play"} size={16} /> {fullscreen ? copy.exit : copy.present}
           </Button>
         </div>
       </div>
+      <span className={styles.visuallyHidden} role="status">
+        {downloadState === "started" ? copy.started : downloadState === "preparing" ? copy.preparing : ""}
+      </span>
+      {downloadState === "error" && <p className={styles.error} role="alert">{copy.downloadError}</p>}
       {fullscreenError && <p className={styles.error} role="alert">{copy.fullscreenError}</p>}
       <div className={styles.workspace}>
         <nav className={styles.filmstrip} aria-label={briefCopy[locale].slides}>
@@ -175,12 +222,20 @@ export function PresentationViewer({ title, slides, locale }: { title: string; s
           </div>
         </div>
       </div>
+      {sourceInventory && <details className={styles.additionalSources} data-presentation-sources="additional">
+        <summary>{copy.additionalSources} ({additionalSources.length})</summary>
+        {sourceInventory}
+      </details>}
     </section>
     {printRoot && createPortal(<div className={styles.printDeck} lang={locale}>
       {slides.map((slide, position) => <article key={position}>
         <p className={styles.printTitle}>{title}</p>
         <SlideContent slide={slide} locale={locale} index={position} count={slides.length} />
       </article>)}
+      {sourceInventory && <section className={styles.printAppendix} aria-label={copy.additionalSources}>
+        <h2>{copy.additionalSources}</h2>
+        {sourceInventory}
+      </section>}
     </div>, printRoot)}
   </>;
 }
