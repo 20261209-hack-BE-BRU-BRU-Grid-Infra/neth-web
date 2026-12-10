@@ -153,6 +153,16 @@
 .origin a { color: var(--ink); font-weight: 680; text-underline-offset: .18em; width: fit-content; }
 .origin p { color: var(--neth-warning); }
 .notesPanel { gap: var(--neth-gap-md); }
+.readingSurface, .documentContent { display: grid; gap: var(--neth-gap-md); min-width: 0; align-content: start; }
+.readingSurface { align-items: start; }
+.chatPanel { width: 100%; min-width: 0; }
+.chatPanel[hidden] { display: none; }
+.page { container: artifact / inline-size; }
+@container artifact (min-width: 58rem) {
+  .readingSurface[data-chat-open="true"] { grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); }
+  .readingSurface[data-chat-open="true"] > .chatPanel { grid-area: 1 / 2; }
+  .readingSurface[data-chat-open="true"] > .documentContent { grid-area: 1 / 1; }
+}
 .relatedDecks { display: grid; gap: var(--neth-gap-sm); }
 .relatedDecks small { color: var(--muted); }
 .sectionHeading { justify-content: space-between; }

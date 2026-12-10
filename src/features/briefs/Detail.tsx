@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { NethChat } from "neth-web-ui-chat";
 import { Icon } from "neth-web-ui-components";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
@@ -19,11 +20,11 @@ type ArtifactKind = "brief" | "presentation";
 export function ArtifactDetail({ id, kind }: { id: string; kind: ArtifactKind }) {
   const { locale } = usePreferences();
   const t = briefCopy[locale];
-  const { customer, project, documents, loading, error, refresh, href } = useWorkspaceScope();
+  const { snapshot, customer, project, documents, loading, error, refresh, href } = useWorkspaceScope();
   const indexLabel = kind === "brief" ? t.allBriefs : t.allDecks;
   const metadata = documents.find(row => row.id === id && row.kind === kind && row.customer_id === customer?.id);
 
-  if (!customer || !project || !metadata) {
+  if (!snapshot || !customer || !project || !metadata) {
     const pending = loading && !error;
     const message = error ? t.unavailable : pending ? t.loading : !project ? t.selectProject : t.notFound;
     return <section className={s.page} aria-busy={pending}>
@@ -36,11 +37,13 @@ export function ArtifactDetail({ id, kind }: { id: string; kind: ArtifactKind })
     </section>;
   }
 
-  return <ScopedDocument key={`${customer.id}/${project.id}/${id}`} metadata={metadata}
-    kind={kind} project={project} />;
+  return <ScopedDocument key={`${snapshot.actor}/${customer.id}/${project.id}/${id}`} metadata={metadata}
+    kind={kind} project={project} actor={snapshot.actor} />;
 }
 
-function ScopedDocument({ metadata, kind, project }: { metadata: WorkspaceItem; kind: ArtifactKind; project: WorkspaceItem }) {
+function ScopedDocument({ metadata, kind, project, actor }: {
+  metadata: WorkspaceItem; kind: ArtifactKind; project: WorkspaceItem; actor: string;
+}) {
   const { locale } = usePreferences();
   const { readDocument, command, href, folders, chats, documents, error, refresh } = useWorkspaceScope();
   const router = useRouter();
@@ -48,6 +51,8 @@ function ScopedDocument({ metadata, kind, project }: { metadata: WorkspaceItem; 
   const [item, setItem] = useState<WorkspaceItem | null>(null);
   const [readError, setReadError] = useState(false);
   const [creation, setCreation] = useState<"idle" | "pending" | "error">("idle");
+  const [openChatId, setOpenChatId] = useState<string | null>(null);
+  const panelId = useId();
   const creationId = useRef<string | null>(null);
   const generating = useRef(false);
   const alive = useRef(false);
@@ -133,6 +138,7 @@ function ScopedDocument({ metadata, kind, project }: { metadata: WorkspaceItem; 
   }
 
   const sourceChat = chats.find(chat => chat.id === item.body.chat_id);
+  const chatOpen = !!sourceChat && sourceChat.id === openChatId;
   const sourceBrief = documents.find(row => row.kind === "brief" && row.id === item.body.brief_id);
   const relatedDecks = kind === "brief" ? documents.filter(row => row.kind === "presentation" && row.parent_id === id) : [];
   const slides = kind === "presentation" ? readPresentationSlides(item.body) : [];
@@ -159,14 +165,18 @@ function ScopedDocument({ metadata, kind, project }: { metadata: WorkspaceItem; 
           {item.body.requires_review === true && <span className={s.review}><Icon name="alert" size={15}/>{t.reviewRequired}</span>}
         </div>
       </div>
-      {kind === "brief" && <div className={s.headerActions}>
-        <button type="button" className={s.primaryButton} data-action="generate-presentation"
+      <div className={s.headerActions}>
+        {kind === "brief" && <><button type="button" className={s.primaryButton} data-action="generate-presentation"
           disabled={creation === "pending"} onClick={() => { void generate(); }}>
           <Icon name="play" size={17}/>{creation === "pending" ? t.creating : t.saveDeck}
         </button>
-        <Link className={s.secondaryButton} href={href("/workspace/canvas", {brief: id})}><Icon name="network" size={17}/>{t.openCanvas}</Link>
+        <Link className={s.secondaryButton} href={href("/workspace/canvas", {brief: id})}><Icon name="network" size={17}/>{t.openCanvas}</Link></>}
+        {sourceChat && <button type="button" className={s.secondaryButton} data-action="toggle-source-chat"
+          aria-expanded={chatOpen} aria-controls={panelId} onClick={() => setOpenChatId(chatOpen ? null : sourceChat.id)}>
+          <Icon name={chatOpen ? "close" : "chat"} size={17}/>{chatOpen ? t.closeSourceChat : t.openSourceChat}
+        </button>}
         {creation === "error" && <p className={s.messageError} role="alert">{t.saveFailed}</p>}
-      </div>}
+      </div>
     </header>
     {relatedDecks.length > 0 && <nav aria-label={t.presentations} className={s.relatedDecks}>
       <h2>{t.presentations}</h2>
@@ -178,6 +188,12 @@ function ScopedDocument({ metadata, kind, project }: { metadata: WorkspaceItem; 
         </Link>
       </li>)}</ul>
     </nav>}
+    <div className={s.readingSurface} data-chat-open={chatOpen}>
+      {sourceChat && <aside id={panelId} className={s.chatPanel} hidden={!chatOpen} aria-label={t.sourceChat} data-source-chat={sourceChat.id}>
+        {chatOpen && <NethChat key={sourceChat.id} chatId={sourceChat.id} chatTitle={sourceChat.title} Icon={Icon}
+          headingLevel={2} locale={locale} draftScope={JSON.stringify([actor, customerId, sourceChat.id, "artifact", id])}/>}
+      </aside>}
+      <div className={s.documentContent}>
     {kind === "brief" ? <BriefEvidence body={item.body} locale={locale}/> : <>
       {sourceTitle && <div className={s.origin}>
         <Icon name="evidence" size={20}/><div><small>{t.sourceBrief}{copiedRevision !== null && ` · ${t.revision} ${copiedRevision}`}</small>
@@ -192,5 +208,7 @@ function ScopedDocument({ metadata, kind, project }: { metadata: WorkspaceItem; 
     {sourceChat && <Link className={s.origin} href={href(`/workspace/chat/${sourceChat.id}`)}>
       <Icon name="chat" size={21}/><div><small>{t.sourceChat}</small><strong>{sourceChat.title}</strong></div><Icon name="arrow-right" size={18}/>
     </Link>}
+      </div>
+    </div>
   </article>;
 }
