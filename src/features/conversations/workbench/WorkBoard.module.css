@@ -1,0 +1,53 @@
+.board, .group, .body, .agentPanel, .thread, .form {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--neth-gap-md);
+}
+.board { color: var(--ink); overflow-wrap: anywhere; }
+.board *, .board button { min-inline-size: 0; max-inline-size: 100%; }
+.group { gap: var(--neth-gap-xs); }
+.group > h3, .thread > h3 { margin: 0; font-size: 1.05rem; }
+.group > h3 span, .muted, .empty { color: var(--muted); }
+.group > h3 span { margin-inline-start: .3em; font-weight: 500; font-variant-numeric: tabular-nums; }
+.empty { margin: 0; padding-block: var(--neth-gap-lg); }
+.task { border-block-end: 1px solid var(--line); }
+.task > summary { display: flex; gap: var(--neth-gap-sm); align-items: baseline; min-block-size: var(--neth-control-size); padding-block: var(--neth-gap-sm); }
+.task > summary, .evidence > summary { cursor: pointer; }
+.task > summary::-webkit-details-marker { display: none; }
+.task > summary > svg { align-self: flex-start; margin-block-start: .25em; flex: none; }
+.task[open] > summary > svg { transform: rotate(90deg); }
+.question { flex: 1; font-weight: 600; }
+.status { color: var(--muted); font-size: var(--neth-font-small); }
+.task[data-status=running] > summary .status, .steps li[data-status=running] .status { font-weight: 700; color: var(--ink); }
+.task[data-status=failed] > summary .status, .problem { color: var(--danger-ink); }
+.body { margin-block-end: var(--neth-gap-md); gap: var(--neth-gap-sm); }
+.body h4 { font-size: 1rem; margin: 0 0 .35rem; }
+.inputs { display: grid; grid-template-columns: auto minmax(0,1fr); column-gap: var(--neth-gap-md); row-gap: .15rem; font-size: var(--neth-font-small); margin: 0; }
+.inputs dt, .inputs code, .steps p { color: var(--muted); }
+.inputs dd { margin: 0; }
+.inputs code { font-size: .88em; overflow-wrap: anywhere; }
+.steps { display: grid; gap: .45rem; list-style-position: outside; padding-inline-start: 1.3rem; margin: 0; }
+.steps li > div, .form > div, .notice { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--neth-gap-sm); }
+.steps p, .form p { margin: 0; font-size: var(--neth-font-small); }
+.answer { margin: 0 0 var(--neth-gap-sm); white-space: pre-line; }
+.evidence > summary { min-block-size: var(--neth-control-size); align-content: center; }
+.evidence > summary span { color: var(--muted); padding-inline-start: .3em; }
+.evidence ul { margin-block-end: var(--neth-gap-sm); }
+.card { margin-block-end: var(--neth-gap-md); }
+.card p { margin-block: .3rem; white-space: pre-line; }
+.translation { margin-block-start: var(--neth-gap-md); }
+.artifacts { display: flex; flex-wrap: wrap; gap: var(--neth-gap-sm); }
+.audio { display: grid; margin-block-start: var(--neth-gap-sm); gap: .3rem; }
+.audio audio { inline-size: 100%; }
+.selector, .form label { display: grid; gap: .4rem; font-weight: 600; }
+.selector select, .form textarea { width: 100%; padding: .65rem .75rem; border-radius: var(--radius-sm); border: 1px solid var(--neth-control-border); background: var(--panel); color: var(--ink); font: inherit; }
+.selector select { min-block-size: var(--neth-control-size); }
+.form textarea { resize: vertical; }
+.form > div { justify-content: flex-end; align-items: center; }
+.form > div p { flex: 1 1 10rem; }
+.board button { white-space: normal; }
+.more, .notice { padding-block: var(--neth-gap-xs); }
+@media (max-width: 26rem) {
+  .task > summary { flex-wrap: wrap; align-items: baseline; }
+  .status { max-inline-size: 100%; }
+}
