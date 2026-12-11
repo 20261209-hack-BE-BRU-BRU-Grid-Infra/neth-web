@@ -1,8 +1,8 @@
-.history { display: grid; gap: 1rem; min-width: 0; padding: clamp(1rem, 2vw, 1.4rem); border: .065rem solid var(--line); border-radius: var(--radius-sm); background: var(--panel); }
+.history { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; padding: clamp(1rem, 2vw, 1.4rem); border: .065rem solid var(--line); border-radius: var(--radius-sm); background: var(--panel); }
 .header, .filters { display: flex; flex-wrap: wrap; gap: .8rem; }
 .header { justify-content: space-between; align-items: center; }
 .filters { min-width: 0; }
-.filters label { display: grid; gap: .25rem; min-width: 0; color: var(--muted); font-size: .8rem; }
+.filters label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; min-width: 0; color: var(--muted); font-size: .8rem; }
 .filters select { max-width: 100%; min-height: var(--control); font: inherit; font-size: .9rem; padding: .3rem .6rem; border: .065rem solid var(--line); border-radius: .5rem; color: var(--ink); background: var(--bg); }
 .figure { min-width: 0; font-variant-numeric: tabular-nums; }
 .figure figcaption { font-weight: 650; }
