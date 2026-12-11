@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon } from "neth-web-ui-components";
 import { SignIn } from "@/features/auth/SignIn";
 import { MarketSnapshot } from "@/features/landing/MarketSnapshot";
+import { ProcurementCase, WorkflowPreview } from "@/features/landing/WorkflowPreview";
 import { landingCopy } from "@/features/landing/copy";
 import { useWorkspaceEntry } from "@/features/landing/useWorkspaceEntry";
 import { usePreferences } from "@/features/preferences/Preferences";
@@ -16,6 +17,10 @@ const tools = [
   { title: "briefs", detail: "briefsDetail", icon: "evidence", destination: "/workspace/briefs" },
   { title: "canvas", detail: "canvasDetail", icon: "network", destination: "/workspace/canvas" },
 ] as const;
+
+function focusEntryError(element: HTMLParagraphElement | null) {
+  element?.focus();
+}
 
 export function Landing({hasSession}: {hasSession: boolean}) {
   const {locale} = usePreferences();
@@ -36,7 +41,9 @@ export function Landing({hasSession}: {hasSession: boolean}) {
           : <Link href="/login" className={home.secondary}>{shell.signIn}<Icon name="chevron-right" size={17}/></Link>}
       </div>
     </section>
-    {failure && <p role="alert" className={home.error}><Icon name="alert" size={17}/>{copy[failure]}</p>}
+    <div className={home.evidence}><MarketSnapshot locale={locale}/></div>
+    {failure && <p role="alert" tabIndex={-1} ref={focusEntryError} className={home.error}><Icon name="alert" size={17}/>{copy[failure]}</p>}
+    <WorkflowPreview locale={locale} enter={enter} pending={pending} busy={copy.busy}/>
     <section className={home.tools} aria-labelledby="workflow-title">
       <h2 id="workflow-title">{copy.workflows}</h2>
       <div className={home.toolGrid}>{tools.map(tool => <button key={tool.title} type="button"
@@ -51,7 +58,7 @@ export function Landing({hasSession}: {hasSession: boolean}) {
         <span className={home.arrow}><Icon name="arrow-up-right" size={17}/></span>
       </button>)}</div>
     </section>
-    <div className={home.evidence}><MarketSnapshot locale={locale}/></div>
+    <ProcurementCase locale={locale}/>
   </main>;
 }
 

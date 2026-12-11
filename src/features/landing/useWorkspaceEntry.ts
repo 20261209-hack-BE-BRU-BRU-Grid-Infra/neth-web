@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { authDestination, readUser, signIn } from "@/features/auth/session";
 
-export type Destination = "/workspace" | "/workspace/chat" | "/workspace/briefs" | "/workspace/canvas";
+export type Destination = "/workspace" | "/workspace/chat" | "/workspace/briefs" | "/workspace/canvas" | "/workspace/markets" | "/workspace/presentations";
 
 export function useWorkspaceEntry(hasSession: boolean) {
   const router = useRouter();
