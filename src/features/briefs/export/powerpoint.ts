@@ -1,4 +1,5 @@
 import PptxGenJS from "pptxgenjs";
+import { geographyCopy } from "../../geography/copy";
 import { marketName } from "../../geography/markets";
 import { marketCopy } from "../../market/copy";
 import type { Locale } from "../../preferences/locale";
@@ -71,6 +72,7 @@ export function buildPresentation(title: string, slides: BriefSlide[], locale: L
     const titleHeight = 1.13;
     const bodyY = 2.18;
     const bodyHeight = sourceY - bodyY - 0.2;
+    const findingWidth = item.history ? width * 0.44 : width;
 
     slide.addText(title, { ...common, objectName: "Presentation", x, y: 0.38, w: 10.5, h: 0.36,
       color: palette.accent, bold: true, fontSize: fitSize(title, 10.5, 0.36, 13, 9) });
@@ -78,8 +80,26 @@ export function buildPresentation(title: string, slides: BriefSlide[], locale: L
       color: palette.secondary, align: "right", fontSize: 12 });
     slide.addText(item.title, { ...common, objectName: "Slide title", x, y: 0.92, w: width, h: titleHeight,
       bold: true, fontSize: fitSize(item.title, width, titleHeight, 35, 15) });
-    if (item.body) slide.addText(item.body, { ...common, objectName: "Finding", x, y: bodyY, w: width, h: bodyHeight,
-      fontSize: fitSize(item.body, width, bodyHeight, 23, 8) });
+    if (item.body) slide.addText(item.body, { ...common, objectName: "Finding", x, y: bodyY, w: findingWidth, h: bodyHeight,
+      fontSize: fitSize(item.body, findingWidth, bodyHeight, 23, 8) });
+    if (item.history) {
+      const { rows, country, sector } = item.history;
+      const name = `${marketName(country, locale)} · ${geographyCopy[locale][sector]}`;
+      const unit = marketCopy[locale].indexUnit;
+      const chartOffset = item.body ? findingWidth + 0.35 : 0;
+      // The categories are published observations. Columns never interpolate across missing months.
+      slide.addChart(deck.ChartType.bar, [{
+        name: `${name} · ${unit}`, labels: rows.map(row => row.month), values: rows.map(row => row.value),
+      }], {
+        objectName: "Monthly observations", altText: `${name} · ${unit} · ${rows[0].month} – ${rows[rows.length - 1].month}`,
+        x: x + chartOffset, y: bodyY, w: width - chartOffset, h: bodyHeight,
+        barDir: "col", barGrouping: "clustered", chartColors: [palette.accent],
+        title: name, showTitle: true, titleFontSize: 13, titleColor: palette.ink, titleFontFace: "Arial",
+        showValAxisTitle: true, valAxisTitle: unit, valAxisTitleFontSize: 10, valAxisMinVal: 0,
+        catAxisLabelFrequency: String(Math.ceil(rows.length / 6)), catAxisLabelFontSize: 9, valAxisLabelFontSize: 9,
+        catAxisLabelColor: palette.secondary, valAxisLabelColor: palette.secondary, showLegend: false,
+      });
+    }
     if (references.length) {
       slide.addText(briefCopy[locale].sources, { ...common, objectName: "Sources", x, y: sourceY, w: width, h: 0.27,
         fontSize: 13, bold: true, color: palette.accent });
