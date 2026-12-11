@@ -1,21 +1,9 @@
 import { PresentationViewer } from "@/features/briefs/PresentationViewer";
 import type { BriefSlide } from "@/features/briefs/evidence";
 import type { DeckLocale } from "./copy";
-import { briefSource, copperSeries } from "./evidenceWindow";
+import { briefSource } from "./evidenceWindow";
 import { storyCopy } from "./storyCopy";
 import styles from "./StoryStyles.module.css";
-
-export function Workflow({ locale, step }: { locale: DeckLocale; step: number }) {
-  const copy = storyCopy[locale];
-  return <div className={styles.workflow} data-workflow-step={step + 1}>
-    <ol aria-label={copy.step}>{copy.steps.map(([name, owner], index) => <li key={name}
-      data-state={index === step ? "active" : index < step ? "complete" : "later"} aria-current={step === index ? "step" : undefined}>
-      <span className={styles.node} aria-hidden="true">{index + 1}</span>
-      <div><strong>{name}</strong><small>{owner}</small></div>
-    </li>)}</ol>
-    {step > 0 && <a href={copperSeries.url} target="_blank" rel="noopener noreferrer">Eurostat · C2444 · DE</a>}
-  </div>;
-}
 
 export function BriefExhibit({ locale, print = false }: { locale: DeckLocale; print?: boolean }) {
   const copy = storyCopy[locale];

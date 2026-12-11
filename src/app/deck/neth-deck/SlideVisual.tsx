@@ -6,8 +6,8 @@ import { deckCopy, type DeckLocale } from "./copy";
 import { pilotCopy } from "./pilotCopy";
 import { DemoCapture } from "./DemoCapture";
 import { MarketExhibit } from "./MarketExhibit";
-import { BriefExhibit, Workflow } from "./StoryVisual";
-import { kinds, storyStart, type Kind } from "./story";
+import { BriefExhibit } from "./StoryVisual";
+import type { Kind } from "./story";
 import styles from "./DeckStyles.module.css";
 
 const source = "https://energy.ec.europa.eu/news/commission-collects-views-preparation-european-grids-package-2025-05-13_en";
@@ -50,10 +50,8 @@ function EmbeddedVideo({ locale }: { locale: DeckLocale }) {
 export function SlideVisual({ locale, kind, print = false }: { locale: DeckLocale; kind: Kind; print?: boolean }) {
   const base = deckCopy[locale];
   const pilot = pilotCopy[locale];
-  const step = kinds.indexOf(kind) - storyStart;
   if (kind === "market") return <MarketExhibit locale={locale} print={print} />;
   if (kind === "brief") return <BriefExhibit locale={locale} print={print} />;
-  if (step >= 0 && step < 4) return <Workflow locale={locale} step={step} />;
   if (kind === "cover") return <GridPhoto locale={locale} />;
   if (kind === "video") return <div className={styles.demoMedia}><DemoCapture locale={locale} print={print} />{print ? <a href={videoUrl}>{base.openVideo}</a> : <EmbeddedVideo locale={locale} />}</div>;
   if (kind === "signal") return (

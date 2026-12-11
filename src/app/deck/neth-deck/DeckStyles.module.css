@@ -15,6 +15,8 @@
   background: radial-gradient(ellipse at 94% 0%, var(--glow), transparent 45%), var(--bg);
 }
 .deck:fullscreen { overflow-y: auto; height: 100dvh; min-height: 0; }
+.architecture { --pill: 10rem; }
+.architecture:fullscreen { height: 100dvh; overflow-y: auto; }
 .deck :is(a, button, select):focus-visible { outline: .17rem solid var(--accent); outline-offset: .18rem; }
 .bar, .navigation {
   display: flex;
@@ -39,7 +41,7 @@
   font-size: .85rem;
   padding-inline-start: .35rem;
 }
-.bar :is(select, button), .navigation > button, .cta, .playButton {
+.bar > button:not([role="combobox"]), .navigation > button, .cta, .playButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -54,7 +56,7 @@
   text-decoration: none;
   cursor: pointer;
 }
-.bar :is(select, button):hover, .navigation > button:enabled:hover {
+.bar > button:not([role="combobox"]):hover, .navigation > button:enabled:hover {
   border-color: var(--accent);
 }
 .slide {
@@ -186,7 +188,3 @@
   .pips { flex: 1; }
   .bar, .navigation { gap: .75rem; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .slide[data-layout="story"] .text { animation: describeStep .22s ease-out; }
-}
-@keyframes describeStep { from { opacity: .55; transform: translateY(.3rem); } to { opacity: 1; transform: translateY(0); } }

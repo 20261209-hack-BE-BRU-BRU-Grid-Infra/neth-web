@@ -1,0 +1,101 @@
+.diagram {
+  --ink: #1a1a1a;
+  --red: #eb3c24;
+  --muted: #8c8981;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font: 16px Inter, Arial, sans-serif;
+  text-anchor: middle;
+}
+
+.camera {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 900ms var(--ease-in-out);
+}
+.diagram[data-step="1"] .camera { transform: translate(0, -29.5px) scale(1.15); }
+.diagram[data-step="2"] .camera { transform: translate(-50px, -29.5px) scale(1.15); }
+.diagram[data-step="3"] .camera { transform: translate(-192px, -29.5px) scale(1.15); }
+.diagram[data-from="1"]:is([data-step="3"], [data-step="4"]) [data-node="3"] { transition-delay: 70ms; }
+.diagram[data-from="1"]:is([data-step="3"], [data-step="4"]) [data-edge="2"] { --edge-delay: 350ms; }
+.diagram[data-from="1"][data-step="4"] { --badge-delay: 140ms; }
+.diagram[data-from="2"][data-step="4"] { --badge-delay: 70ms; }
+
+.node, .badge { transform-box: fill-box; transform-origin: center; }
+.node { transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out); }
+.node[data-state="hidden"] {
+  opacity: 0;
+  transform: translateY(10px) scale(.97);
+  transition-duration: 200ms;
+}
+.node[data-state="past"] { opacity: .48; }
+.box {
+  fill: #efede8;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  transition: stroke 250ms, stroke-width 250ms;
+}
+.node[data-node="1"] .box { stroke: var(--muted); stroke-dasharray: 6 5; }
+.node[data-state="active"] .box { stroke: var(--red); stroke-width: 4; }
+.shadow { fill: rgba(26, 26, 26, .07); }
+.part { fill: #fff; stroke: var(--ink); stroke-width: 1.8; }
+.title, .partTitle, .detail, .plus { fill: var(--ink); }
+.title { font: 700 22px Archivo, Arial, sans-serif; }
+.partTitle { font-size: 15px; font-weight: 600; }
+.detail { fill: #4a4a48; font-size: 13.5px; }
+.plus { fill: var(--muted); font: 700 24px Archivo, Arial, sans-serif; }
+.schematic { fill: #fff; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+
+.edge { color: var(--ink); }
+.edge[data-state="past"] { color: #a8a49b; }
+.edge[data-state="active"] { color: var(--red); }
+.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 650ms var(--ease-in-out) var(--edge-delay, 260ms), stroke 250ms, stroke-width 250ms;
+}
+.edge[data-state="active"] .line { stroke-width: 3; }
+.edge[data-state="hidden"] .line {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 200ms var(--ease-in-out);
+}
+.arrow { fill: currentColor; transition: opacity 0s calc(var(--edge-delay, 260ms) + 650ms), fill 250ms; }
+.edgeLabel {
+  fill: #4a4a48;
+  font-size: 14px;
+  transition: opacity 300ms var(--ease-out) calc(var(--edge-delay, 260ms) + 380ms);
+}
+.edge[data-state="active"] .edgeLabel { fill: #b82e1a; font-weight: 600; }
+.edge[data-state="hidden"] .arrow, .edge[data-state="hidden"] .edgeLabel { opacity: 0; transition-delay: 0s; }
+.dot { fill: var(--red); opacity: 0; }
+
+.badge { transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); transition-delay: var(--badge-delay, 0ms); }
+.badge[data-badge="2"] { transition-delay: calc(var(--badge-delay, 0ms) + 70ms); }
+.badge[data-badge="3"] { transition-delay: calc(var(--badge-delay, 0ms) + 140ms); }
+.badge[data-visible="false"] { opacity: 0; transform: translateY(6px); transition: opacity 200ms, transform 200ms; }
+.badge rect { fill: var(--ink); }
+.badge[data-badge="3"] rect { fill: var(--red); }
+.badge text { fill: #fff; font: 700 14.5px Archivo, Arial, sans-serif; }
+
+.diagram[data-print="true"] * { transition: none; }
+.diagram[data-print="true"] .dot { display: none; }
+@media print {
+  .diagram { print-color-adjust: exact; }
+  .diagram * { transition: none; }
+  .dot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diagram[data-step] .camera { transform: none; transition: none; }
+  .diagram .node, .diagram .badge { transform: none; transition: opacity 150ms ease; }
+  .line, .arrow, .edgeLabel { transition: none; }
+  .dot { display: none; }
+}

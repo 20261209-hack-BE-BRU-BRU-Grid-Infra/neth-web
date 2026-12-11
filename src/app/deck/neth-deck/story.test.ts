@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { copperGrowth, copperSeries, briefSource } from "./evidenceWindow";
-import { kinds, slideContents, slideFromHash, storyStart } from "./story";
+import { isArchitectureSlide, kinds, slideContents, slideFromHash, storyStart } from "./story";
+import { architectureCopy } from "./architectureCopy";
 import { LOCALES } from "@/features/preferences/locale";
 
 test("every slide has a stable link and a localized title", () => {
@@ -12,7 +13,9 @@ test("every slide has a stable link and a localized title", () => {
     const slides = slideContents(locale);
     assert.equal(slides.length, kinds.length);
     assert.equal(new Set(slides.map(slide => slide.title)).size, kinds.length);
-    assert.equal(slides[storyStart + 3].label.endsWith("4 / 4"), true);
+    assert.deepEqual(slides.filter((_, index) => isArchitectureSlide(index)), architectureCopy[locale].stages);
+    assert.equal(slideFromHash("#5"), storyStart);
+    assert.equal(slideFromHash("#8"), storyStart + 3);
   }
 });
 

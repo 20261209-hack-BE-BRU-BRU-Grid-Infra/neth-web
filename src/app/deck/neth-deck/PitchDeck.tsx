@@ -3,9 +3,11 @@
 import { usePreferences } from "@/features/preferences/Preferences";
 import { isLocale } from "@/features/preferences/locale";
 import { COPY } from "@/features/shell/copy";
+import { Select } from "neth-web-ui-components";
+import { ArchitectureStage } from "./ArchitectureStage";
 import { deckCopy, type DeckLocale } from "./copy";
 import { SlideVisual } from "./SlideVisual";
-import { kinds, slideContents, storyStart } from "./story";
+import { isArchitectureSlide, kinds, slideContents, storyStart } from "./story";
 import { storyCopy } from "./storyCopy";
 import { usePresentation } from "./usePresentation";
 import styles from "./DeckStyles.module.css";
@@ -19,9 +21,7 @@ const themes = {
 
 function Slide({ index, locale, print = false }: { index: number; locale: DeckLocale; print?: boolean }) {
   const base = deckCopy[locale], copy = slideContents(locale)[index], kind = kinds[index];
-  const step = index - storyStart;
-  const type = step >= 0 && step < 4 ? "story" : kind;
-  return <section className={styles.slide} data-deck-slide={kind} data-layout={type} aria-label={`${base.slide} ${index + 1} / ${kinds.length}`}>
+  return <section className={styles.slide} data-deck-slide={kind} data-layout={kind} aria-label={`${base.slide} ${index + 1} / ${kinds.length}`}>
     <div className={styles.text} aria-live={print ? undefined : "polite"} aria-atomic="true" key={index}>
       <p className={styles.label}>{copy.label}</p>
       <h1>{copy.title}</h1>
@@ -34,7 +34,9 @@ function Slide({ index, locale, print = false }: { index: number; locale: DeckLo
 
 function PrintDeck({ locale }: { locale: DeckLocale }) {
   return <main id="main-content" className={storyStyles.paperDeck}>
-    {kinds.map((kind, index) => <article key={kind} data-print-slide={index + 1} className={styles.deck}>
+    {kinds.map((kind, index) => isArchitectureSlide(index) ? <article key={kind} data-print-slide={index + 1} data-print-architecture>
+      <ArchitectureStage locale={locale} step={index - storyStart} />
+    </article> : <article key={kind} data-print-slide={index + 1} className={styles.deck}>
       <header className={styles.bar}><b className={styles.brand}>Neth</b><span>{deckCopy[locale].deck}</span></header>
       <Slide index={index} locale={locale} print />
       <footer>{index + 1} / {kinds.length}</footer>
@@ -43,23 +45,28 @@ function PrintDeck({ locale }: { locale: DeckLocale }) {
   </main>;
 }
 
-function DeckControls({ locale, section }: { locale: DeckLocale; section: ReturnType<typeof usePresentation> }) {
+function DeckControls({ locale, section, compact = false }: { locale: DeckLocale; section: ReturnType<typeof usePresentation>; compact?: boolean }) {
   const base = deckCopy[locale], { setLocale, theme, setTheme } = usePreferences();
-  return <header className={styles.bar}>
-    <a className={styles.brand} href="/" aria-label={base.back}>Neth</a><span className={styles.deckLabel}>{base.deck}</span>
-    <select aria-label={base.language} value={locale} onChange={event => { if (isLocale(event.target.value)) setLocale(event.target.value); }}>
-      {Object.entries(languages).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-    </select>
-    <select aria-label={base.theme} value={theme} onChange={event => {
-      const next = event.target.value; if (next === "light" || next === "dark") setTheme(next);
-    }}>{Object.entries(themes[locale]).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select>
+  return <div className={styles.bar} data-deck-controls>
+    {!compact && <><a className={styles.brand} href="/" aria-label={base.back}>Neth</a><span className={styles.deckLabel}>{base.deck}</span></>}
+    <Select label={base.language} value={locale} icon="globe"
+      options={Object.entries(languages).map(([value, label]) => ({ value, label, lang: value }))}
+      onChange={value => { if (isLocale(value)) setLocale(value); }} />
+    <Select label={base.theme} value={theme} icon={theme === "dark" ? "moon" : "sun"}
+      options={Object.entries(themes[locale]).map(([value, label]) => ({ value, label }))}
+      onChange={value => { if (value === "light" || value === "dark") setTheme(value); }} />
     <a className={storyStyles.printLink} href="?print=1">{storyCopy[locale].print}</a>
     <button type="button" onClick={section.toggleFull}>{section.full ? base.exitFullscreen : base.fullscreen}</button>
-  </header>;
+  </div>;
 }
 
 function InteractiveDeck({ locale }: { locale: DeckLocale }) {
   const show = usePresentation(), base = deckCopy[locale], slides = slideContents(locale);
+  if (isArchitectureSlide(show.index)) return <main id="main-content" className={styles.architecture} ref={show.root}>
+    {show.error && <p role="alert" className={styles.error}>{base.fullscreenError}</p>}
+    <ArchitectureStage locale={locale} step={show.index - storyStart} onNavigate={show.setIndex}
+      controls={<DeckControls locale={locale} section={show} compact />} />
+  </main>;
   return <main id="main-content" className={styles.deck} ref={show.root}>
     <DeckControls locale={locale} section={show} />
     {show.error && <p role="alert" className={styles.error}>{base.fullscreenError}</p>}
