@@ -28,7 +28,7 @@ function subscribeToHistory(change: () => void) {
   };
 }
 
-export function ChatWorkbench({ chatId, children }: { chatId?: string; children: ReactNode }) {
+export function ChatWorkbench({ chatId, children, embedded = false }: { chatId?: string; children: ReactNode; embedded?: boolean }) {
   const { locale } = usePreferences();
   const { documents, refresh, project, customer } = useWorkspaceScope();
   const roomCountry = useSelectedMarketCountry();
@@ -38,7 +38,8 @@ export function ChatWorkbench({ chatId, children }: { chatId?: string; children:
   // A browser Back/Forward traversal may restore a query before the framework router rerenders.
   const search = useSyncExternalStore(subscribeToHistory, browserSearch, () => query.toString());
   const params = new URLSearchParams(search);
-  const selected = selectedPanel(params, !chatId);
+  const [documentTool, setDocumentTool] = useState<PanelSelection>({ tool: "closed" });
+  const selected = embedded ? documentTool : selectedPanel(params, !chatId);
   const availableModes = chatId ? modes : modes.filter(([tool]) => tool === "map");
   const group = selected.tool === "brief" || selected.tool === "presentation" ? "artifacts" : selected.tool;
   const expanded = selected.tool !== "closed";
@@ -52,28 +53,32 @@ export function ChatWorkbench({ chatId, children }: { chatId?: string; children:
   const [fullWidth, setFullWidth] = useState(false);
   const [toolbar, setToolbar] = useState<HTMLElement | null>(null);
   const focusAfter = useRef<"open" | "close" | null>(null);
-  useEffect(() => { setToolbar(document.getElementById("neth-chat-inspector-control")); }, []);
+  useEffect(() => { if (!embedded) setToolbar(document.getElementById("neth-chat-inspector-control")); }, [embedded]);
   function singlePane() {
     return !!layout.current && getComputedStyle(layout.current).getPropertyValue("--single-chat-pane").trim() === "1";
   }
   const open = useCallback((next: PanelSelection) => {
+    revealCall.current = next.tool !== "closed" && singlePane() && !pane.current
+      && !!workbench.current?.querySelector("[data-chat-pane] [data-active-call]");
+    if (embedded) {
+      setDocumentTool(next.tool === "map" && !next.country ? { ...next, country: defaultCountry } : next);
+      return;
+    }
     const url = new URL(window.location.href);
     const href = panelHref(url, next, chatId, defaultCountry);
     if (href === url.pathname + url.search + url.hash) return;
-    revealCall.current = next.tool !== "closed" && singlePane() && !pane.current
-      && !!workbench.current?.querySelector("[data-chat-pane] [data-active-call]");
     window.history.pushState(null, "", href);
     window.dispatchEvent(new Event(historyChanged));
-  }, [chatId, defaultCountry]);
+  }, [chatId, defaultCountry, embedded]);
   useEffect(() => {
-    if (selected.tool !== "map" || selected.country) return;
+    if (embedded || selected.tool !== "map" || selected.country) return;
     const url = new URL(window.location.href);
     if (url.search.slice(1) !== search) return;
     // Give pasted bare map links the same restorable country as an in-app map selection.
     const href = panelHref(url, { tool: "map" }, chatId, defaultCountry);
     window.history.replaceState(null, "", href);
     window.dispatchEvent(new Event(historyChanged));
-  }, [chatId, defaultCountry, search, selected.country, selected.tool]);
+  }, [chatId, defaultCountry, embedded, search, selected.country, selected.tool]);
   useEffect(() => {
     function result(event: Event) {
       if (!chatId || !(event instanceof CustomEvent)) return;

@@ -1,3 +1,5 @@
+import type { Locale } from "@/features/preferences/locale";
+
 export type WorkspaceRole = "owner" | "editor";
 export type WorkspaceKind = "project" | "folder" | "chat" | "canvas" | "brief" | "presentation";
 export type WorkspaceMember = { actor: string; role: WorkspaceRole; label?: string };
@@ -32,9 +34,9 @@ export type WorkspaceCommand =
   | { action: "update_item"; customer_id?: string; id: string; revision: number; title?: string; body?: Record<string, unknown> }
   | { action: "add_comment"; customer_id?: string; id: string; comment_id: string; text: string }
   | { action: "review_comment"; customer_id?: string; id: string; comment_id: string; resolved: boolean }
-  | { action: "create_brief"; customer_id?: string; id?: string; parent_id: string; chat_id?: string; answer_id: string; title: string }
+  | { action: "create_brief"; customer_id?: string; id?: string; parent_id: string; chat_id?: string; answer_id: string; title: string; locale?: Locale }
   | { action: "project_brief"; customer_id?: string; id: string; revision: number; brief_id: string }
-  | { action: "create_presentation"; customer_id?: string; id?: string; parent_id?: string; brief_id: string; title: string };
+  | { action: "create_presentation"; customer_id?: string; id?: string; parent_id?: string; brief_id: string; title: string; locale?: Locale };
 
 export type WorkspaceCommandResult = {
   item?: WorkspaceItem;

@@ -2,18 +2,14 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type ComponentProps, useEffect, useRef, useState } from "react";
-import { NethChat } from "neth-web-ui-chat";
-import { Button, Icon, Select } from "neth-web-ui-components";
-import { ChatPresence } from "@/features/collaboration/ChatPresence";
-import { MarketCountryProvider, useSelectedMarketCountry } from "@/features/market-map/selectedCountry";
+import { useEffect, useRef, useState } from "react";
+import { Button, Icon } from "neth-web-ui-components";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
 import type { WorkspaceCustomer, WorkspaceItem } from "@/features/scope/types";
 import { ChatCatalog } from "./catalog/ChatCatalog";
-import { buildBriefCommand, saveBrief, savedBriefId } from "./briefCommand";
 import { conversationCopy } from "./copy";
-import { ChatWorkbench } from "./tools/ChatWorkbench";
+import { WorkspaceConversation } from "./WorkspaceConversation";
 import styles from "./Conversation.module.css";
 
 export function ConversationPage({ requestedId }: { requestedId?: string }) {
@@ -22,13 +18,6 @@ export function ConversationPage({ requestedId }: { requestedId?: string }) {
   if (!scope.snapshot || !scope.customer || scope.error === "session" || scope.error === "forbidden") return null;
   return <Room key={JSON.stringify([scope.snapshot.actor, scope.customer.id, scope.project?.id, requestedId])}
     requestedId={requestedId} actor={scope.snapshot.actor} customer={scope.customer}/>;
-}
-
-function Conversation({ composer }: { composer: ComponentProps<typeof NethChat> }) {
-  const selectedCountry = useSelectedMarketCountry();
-  const { chatId } = composer;
-  const chat = <NethChat {...composer} selectedCountry={selectedCountry}/>;
-  return <ChatWorkbench chatId={chatId}>{chatId ? <ChatPresence chatId={chatId}>{chat}</ChatPresence> : chat}</ChatWorkbench>;
 }
 
 function Room({ requestedId, actor, customer }: {
@@ -49,7 +38,6 @@ function Room({ requestedId, actor, customer }: {
   const missing = !personal && !!(requestedId ?? catalogRoom) && !chat;
   const catalog = !requestedId && (query.get("view") === "library" || (!chat && !missing));
   const canEdit = customer.role === "owner" || customer.role === "editor";
-  const personalTitle = t.personal;
   const canSave = canEdit && !!project && (personal || !!chat);
   const destination = { project: project?.id ?? null };
   const libraryHref = scope.href("/workspace/chat", { ...destination, view: "library" });
@@ -98,30 +86,9 @@ function Room({ requestedId, actor, customer }: {
     if (live.current) router.push(scope.href("/workspace/chat/" + result.item.id, destination));
   }
 
-  async function createBrief(answerId: string, prompt?: string) {
-    if (!canSave || !project) throw Error();
-    const parentId = chat?.parent_id ?? project.id;
-    const id = await savedBriefId(actor, customer.id, parentId, chat?.id ?? null, answerId);
-    const request = buildBriefCommand(
-      id, answerId, customer.id, parentId, chat?.title ?? personalTitle,
-      chat ? { kind: "shared", chatId: chat.id, question: prompt } : { kind: "personal" },
-    );
-    const saved = await saveBrief(request, scope.command, scope.readDocument);
-    if (!live.current) return;
-    if (chat) {
-      window.dispatchEvent(new CustomEvent("neth:chat-tool", {detail:{chatId:chat.id, tool:"brief", artifact:saved}}));
-    } else {
-      router.push(scope.href("/workspace/briefs/" + saved, destination));
-    }
-  }
-
   const named = (item: WorkspaceItem) => ({ id: item.id, name: item.title });
   const folder = chat && folders.find(item => item.id === chat.parent_id);
   const context = personal ? [t.private] : [customer.name, project?.title, folder?.title].filter(Boolean);
-  const composer: ComponentProps<typeof NethChat> = { locale, Icon, Select, headingLevel:1,
-    chatId:chat?.id, chatTitle:chat?.title ?? personalTitle, readOnly:!canEdit && !personal,
-    draftScope:actor ? JSON.stringify(personal ? [actor, "personal"] : [actor, customer.id, chat?.id]) : undefined,
-    onCreateBrief:canSave ? createBrief : undefined };
 
   return <div className={styles.page} data-library={catalog || missing} data-personal={personal}>
     {(catalog || missing || personal) && <header className={styles.context}>
@@ -143,9 +110,7 @@ function Room({ requestedId, actor, customer }: {
       <Button variant="secondary" onClick={() => void scope.refresh()}><Icon name="refresh"/>{t.retry}</Button>
     </section>}
     {personal && canSave && <p className={styles.notice}>{t.shareWith} <strong>{customer.name} / {project?.title}</strong>.</p>}
-    {(personal || (!catalog && chat)) && <MarketCountryProvider key={chat?.id ?? "personal"}>
-      <Conversation composer={composer}/>
-    </MarketCountryProvider>}
+    {(personal || (!catalog && chat)) && <WorkspaceConversation actor={actor} chat={chat}/>}
     {catalog && <>
       <h1>{t.chats}</h1>
       <div className={styles.catalog} id="project-chats">

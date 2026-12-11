@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { NethChat } from "neth-web-ui-chat";
-import { Icon, Select } from "neth-web-ui-components";
-import { ChatPresence } from "@/features/collaboration/ChatPresence";
+import { Icon } from "neth-web-ui-components";
+import { WorkspaceConversation } from "@/features/conversations/WorkspaceConversation";
 import { DocumentPresence } from "@/features/collaboration/DocumentPresence";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
@@ -218,8 +217,7 @@ function ScopedDocument({ metadata, kind, project, actor, embedded, onOpenDocume
     </nav>}
     <div className={s.readingSurface} data-chat-open={chatOpen}>
       {!embedded && sourceChat && <aside id={panelId} className={s.chatPanel} hidden={!chatOpen} aria-label={t.sourceChat} data-source-chat={sourceChat.id}>
-        {chatOpen && <ChatPresence chatId={sourceChat.id}><NethChat key={sourceChat.id} chatId={sourceChat.id} chatTitle={sourceChat.title} Icon={Icon} Select={Select}
-          headingLevel={2} locale={locale} draftScope={JSON.stringify([actor, customerId, sourceChat.id, "artifact", id])}/></ChatPresence>}
+        {chatOpen && <WorkspaceConversation actor={actor} chat={sourceChat} documentId={id}/>}
       </aside>}
       <div className={s.documentContent}>
     {kind === "brief" ? <DocumentPresence kind="brief" id={id}><BriefEvidence body={item.body} locale={locale}/></DocumentPresence> : <>

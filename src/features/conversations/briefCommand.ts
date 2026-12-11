@@ -1,3 +1,4 @@
+import type { Locale } from "@/features/preferences/locale";
 import type { WorkspaceCommand, WorkspaceCommandResult, WorkspaceItem } from "@/features/scope/types";
 
 type Source =
@@ -23,7 +24,7 @@ export async function savedBriefId(actor: string, customer: string, parent: stri
 }
 
 export function buildBriefCommand(
-  id: string, answerId: string, customerId: string, parentId: string, fallbackTitle: string, source: Source,
+  id: string, answerId: string, customerId: string, parentId: string, fallbackTitle: string, source: Source, locale?: Locale,
 ): BriefCommand {
   // The remainder of a multiline prompt may contain an attachment. Keep only the question's first line.
   const line = source.kind === "shared" ? source.question?.trim().split(/[\r\n]/u, 1)[0] : "";
@@ -32,7 +33,7 @@ export function buildBriefCommand(
   const title = letters.length > 120 ? letters.slice(0, 119).join("").trimEnd() + "…" : question;
   return {
     action: "create_brief", id, answer_id: answerId, customer_id: customerId, parent_id: parentId,
-    title: title || fallbackTitle, ...(source.kind === "shared" ? { chat_id: source.chatId } : {}),
+    title: title || fallbackTitle, ...(source.kind === "shared" ? { chat_id: source.chatId } : {}), ...(locale && { locale }),
   };
 }
 

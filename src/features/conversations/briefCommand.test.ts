@@ -6,10 +6,10 @@ import { buildBriefCommand, saveBrief, savedBriefId } from "./briefCommand";
 test("a shared brief references its stored answer and retains the chat's folder", () => {
   const request = buildBriefCommand("brief", "answer", "buyer", "cables", "Desk", {
     kind: "shared", chatId: "room", question: "  Which cable prices changed?\n\nAttached source\nprivate row",
-  });
+  }, "es");
   assert.deepEqual(request, {
     action: "create_brief", id: "brief", answer_id: "answer", customer_id: "buyer",
-    parent_id: "cables", chat_id: "room", title: "Which cable prices changed?",
+    parent_id: "cables", chat_id: "room", title: "Which cable prices changed?", locale: "es",
   });
 });
 
