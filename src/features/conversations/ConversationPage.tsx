@@ -24,12 +24,11 @@ export function ConversationPage({ requestedId }: { requestedId?: string }) {
     requestedId={requestedId} actor={scope.snapshot.actor} customer={scope.customer}/>;
 }
 
-function NamedConversation({ chatId, composer }: { chatId: string; composer: ComponentProps<typeof NethChat> }) {
+function Conversation({ composer }: { composer: ComponentProps<typeof NethChat> }) {
   const selectedCountry = useSelectedMarketCountry();
-  const chatOptions = { ...composer, selectedCountry };
-  return <ChatWorkbench chatId={chatId}><ChatPresence chatId={chatId}>
-    <NethChat {...chatOptions}/>
-  </ChatPresence></ChatWorkbench>;
+  const { chatId } = composer;
+  const chat = <NethChat {...composer} selectedCountry={selectedCountry}/>;
+  return <ChatWorkbench chatId={chatId}>{chatId ? <ChatPresence chatId={chatId}>{chat}</ChatPresence> : chat}</ChatWorkbench>;
 }
 
 function Room({ requestedId, actor, customer }: {
@@ -124,7 +123,7 @@ function Room({ requestedId, actor, customer }: {
     draftScope:actor ? JSON.stringify(personal ? [actor, "personal"] : [actor, customer.id, chat?.id]) : undefined,
     onCreateBrief:canSave ? createBrief : undefined };
 
-  return <div className={styles.page} data-library={catalog || missing}>
+  return <div className={styles.page} data-library={catalog || missing} data-personal={personal}>
     {(catalog || missing || personal) && <header className={styles.context}>
       <ol className={styles.path}>
         {context.map((part, i) => <li key={i}>{i === 0 ? <Icon name={personal ? "user" : "layers"} size={16}/>
@@ -144,8 +143,8 @@ function Room({ requestedId, actor, customer }: {
       <Button variant="secondary" onClick={() => void scope.refresh()}><Icon name="refresh"/>{t.retry}</Button>
     </section>}
     {personal && canSave && <p className={styles.notice}>{t.shareWith} <strong>{customer.name} / {project?.title}</strong>.</p>}
-    {personal ? <NethChat key="personal" {...composer}/> : !catalog && chat && <MarketCountryProvider key={chat.id}>
-      <NamedConversation chatId={chat.id} composer={composer}/>
+    {(personal || (!catalog && chat)) && <MarketCountryProvider key={chat?.id ?? "personal"}>
+      <Conversation composer={composer}/>
     </MarketCountryProvider>}
     {catalog && <>
       <h1>{t.chats}</h1>

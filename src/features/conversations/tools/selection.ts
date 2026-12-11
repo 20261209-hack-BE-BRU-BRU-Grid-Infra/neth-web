@@ -24,9 +24,9 @@ function selection(tool: RoomTool, artifact: unknown, country: unknown, agent: u
   return { tool };
 }
 
-export function selectedPanel(query: Pick<URLSearchParams, "get">): PanelSelection {
+export function selectedPanel(query: Pick<URLSearchParams, "get">, personal = false): PanelSelection {
   const tool = query.get("tool");
-  if (tool === null || tool === "closed") return { tool: "closed" };
+  if (tool === null || tool === "closed" || (personal && tool !== "map")) return { tool: "closed" };
   const result = selection(parseTool(tool) ?? "artifacts", query.get("artifact"), query.get("country"), query.get("agent"));
   const sourceBrief = query.get("sourceBrief");
   if (result.tool === "canvas" && !result.artifact && sourceBrief && uuid.test(sourceBrief)) result.sourceBrief = sourceBrief.toLowerCase();
@@ -44,7 +44,7 @@ export function eventPanel(detail: unknown, chatId: string): PanelSelection | nu
   return result;
 }
 
-export function panelHref(url: URL, next: PanelSelection, chatId: string, defaultCountry?: string) {
+export function panelHref(url: URL, next: PanelSelection, chatId?: string, defaultCountry?: string) {
   const query = new URLSearchParams(url.search);
   query.set("tool", next.tool);
   for (const key of ["artifact", "country", "agent", "sourceBrief"] as const) {
@@ -53,6 +53,7 @@ export function panelHref(url: URL, next: PanelSelection, chatId: string, defaul
     else query.delete(key);
   }
   // The catalog can also host a conversation. Keep that exact room when its tool link is revisited.
-  if (url.pathname === "/workspace/chat") query.set("room", chatId);
+  if (chatId && url.pathname === "/workspace/chat") query.set("room", chatId);
+  else query.delete("room");
   return url.pathname + "?" + query.toString();
 }

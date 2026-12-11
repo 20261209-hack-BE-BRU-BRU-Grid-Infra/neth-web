@@ -21,7 +21,7 @@ const MarketMap = dynamic(() => import("@/features/market-map/MarketMap").then(m
 const WorkBoard = dynamic(() => import("@/features/conversations/workbench/WorkBoard").then(module => module.WorkBoard), { loading: LoadingPanel });
 
 export function ToolPanel({ chatId, selection, open }: {
-  chatId: string; selection: PanelSelection; open: (next: PanelSelection) => void;
+  chatId?: string; selection: PanelSelection; open: (next: PanelSelection) => void;
 }) {
   const scope = useWorkspaceScope();
   const { locale } = usePreferences();
@@ -29,6 +29,7 @@ export function ToolPanel({ chatId, selection, open }: {
   const { tool, artifact } = selection;
   if (tool === "closed") return null;
   if (tool === "map") return <MarketMap compact initialCountry={selection.country} onCountryChange={country => open({tool:"map",country})}/>;
+  if (!chatId) return null;
   if (tool === "agents" || tool === "tasks") return <WorkBoard key={chatId} chatId={chatId} view={tool} agentId={selection.agent}/>;
   const canvasOptions = { embedded:true, onOpenCanvas:(id?: string) => open({tool:"canvas",artifact:id}),
     onOpenBrief:(id: string) => open({tool:"brief",artifact:id}) };

@@ -56,6 +56,17 @@ test("deep links discard mismatched or malformed tool parameters", () => {
   assert.deepEqual(selectedPanel(new URLSearchParams("tool=unknown")), {tool:"artifacts"});
 });
 
+test("personal chat exposes a market map without sharing a room or opening project-only tools", () => {
+  const url = new URL("https://workspace.invalid/workspace/chat/personal?customer=c&project=p&tool=agents&agent=market&room=" + room);
+  assert.deepEqual(selectedPanel(url.searchParams, true), { tool: "closed" });
+  const map = new URL(panelHref(url, {tool: "map"}, undefined, "BE"), url);
+  assert.deepEqual(selectedPanel(map.searchParams, true), {tool: "map", country: "BE"});
+  assert.equal(map.pathname, "/workspace/chat/personal");
+  assert.equal(map.search, "?customer=c&project=p&tool=map&country=BE");
+  const closed = new URL(panelHref(map, { tool: "closed" }), url);
+  assert.deepEqual(selectedPanel(closed.searchParams, true), { tool: "closed" });
+});
+
 test("in-flight workspace access survives visual changes and expires on changes in actor scope or room", () => {
   const path = "/workspace/chat";
   const base = "customer=c&project=p";

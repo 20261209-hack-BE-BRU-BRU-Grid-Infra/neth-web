@@ -27,7 +27,7 @@ function subscribeToHistory(change: () => void) {
   };
 }
 
-export function ChatWorkbench({ chatId, children }: { chatId: string; children: ReactNode }) {
+export function ChatWorkbench({ chatId, children }: { chatId?: string; children: ReactNode }) {
   const { locale } = usePreferences();
   const { documents, refresh, project, customer } = useWorkspaceScope();
   const roomCountry = useSelectedMarketCountry();
@@ -37,7 +37,8 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
   // A browser Back/Forward traversal may restore a query before the framework router rerenders.
   const search = useSyncExternalStore(subscribeToHistory, browserSearch, () => query.toString());
   const params = new URLSearchParams(search);
-  const selected = selectedPanel(params);
+  const selected = selectedPanel(params, !chatId);
+  const availableModes = chatId ? modes : modes.filter(([tool]) => tool === "map");
   const group = selected.tool === "brief" || selected.tool === "presentation" ? "artifacts" : selected.tool;
   const expanded = selected.tool !== "closed";
   const panelId = useId();
@@ -72,7 +73,7 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
   }, [chatId, defaultCountry, search, selected.country, selected.tool]);
   useEffect(() => {
     function result(event: Event) {
-      if (!(event instanceof CustomEvent)) return;
+      if (!chatId || !(event instanceof CustomEvent)) return;
       const next = eventPanel(event.detail, chatId);
       if (!next) return;
       if (next.artifact && !documents.some(item => item.id === next.artifact && item.kind === next.tool)) void refresh();
@@ -83,6 +84,7 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
         || typingInChat || (active && pane.current?.contains(active) && active.matches('textarea,input:not([readonly]),[contenteditable="true"]')))) return;
       open(next);
     }
+    if (!chatId) return;
     window.addEventListener("neth:chat-tool", result);
     return () => window.removeEventListener("neth:chat-tool", result);
   }, [chatId, documents, refresh, open]);
@@ -106,7 +108,7 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
   }
   function reveal() {
     focusAfter.current = "open";
-    open({tool:"artifacts"});
+    open({ tool: chatId ? "artifacts" : "map" });
   }
 
   const control = <div ref={toggle} className={s.inspectorControl}>
@@ -114,7 +116,7 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
       label={expanded ? t.close : t.open} aria-expanded={expanded} aria-controls={expanded ? panelId : undefined}
       data-tools-open={expanded ? undefined : ""} onClick={expanded ? close : reveal}/>
   </div>;
-  return <div ref={workbench} className={s.workbench} data-chat-workbench={chatId}>
+  return <div ref={workbench} className={s.workbench} data-chat-workbench={chatId ?? ""}>
     {toolbar ? createPortal(control, toolbar) : control}
     <div ref={layout} className={s.grid} data-open={expanded} data-mobile-tools={expanded}>
       <div className={s.chat} data-chat-pane onClick={event => {
@@ -132,7 +134,7 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
           <h2><Icon name="layers" size={19}/>{t.tools}</h2>
         </div>
         <nav className={s.modes} aria-label={t.choose}>
-          {modes.map(([tool, icon]) => <button type="button" key={tool} data-tool-option={tool} aria-pressed={group === tool}
+          {availableModes.map(([tool, icon]) => <button type="button" key={tool} data-tool-option={tool} aria-pressed={group === tool}
             onClick={() => open({tool})}><Icon name={icon} size={16}/>{t[tool]}</button>)}
         </nav>
         <div className={s.content}><ToolPanel chatId={chatId} selection={selected} open={open}/></div>
