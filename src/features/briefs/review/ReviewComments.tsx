@@ -108,7 +108,7 @@ export function ReviewComments({ item, locale, onSaved }: Props) {
     void mutate({ action: "add_comment", comment_id: pending.current.id, text });
   }
 
-  return <section data-document-comments className={shared.notesPanel} aria-labelledby={heading} aria-busy={busy}>
+  return <section data-document-comments data-editor-dirty={draft.trim().length > 0} className={shared.notesPanel} aria-labelledby={heading} aria-busy={busy}>
     <h2 id={heading}>{copy.title}</h2>
     {unreadable && <p className={shared.messageError} role="alert">{copy.unreadable}</p>}
     {!unreadable && comments.length === 0 && <p className={shared.muted}>{copy.empty}</p>}

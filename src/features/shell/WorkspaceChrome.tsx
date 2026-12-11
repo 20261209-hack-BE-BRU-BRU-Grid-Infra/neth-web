@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "neth-web-ui-components";
 import { clearChatDrafts } from "neth-web-ui-chat";
+import { clearEditorialDrafts } from "@/features/briefs/review/draftStorage";
 import { authDestination, type User } from "@/features/auth/session";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
@@ -49,6 +50,7 @@ export function WorkspaceChrome({user, onIdentityChange, children}: {
       const response = await fetch("/api/auth/logout", {method:"POST", cache:"no-store"});
       if (!response.ok && response.status !== 401) throw new Error("Logout failed");
       clearChatDrafts();
+      clearEditorialDrafts();
       closeMenu();
       window.location.replace("/login");
     } catch { setLogoutFailure(true); }

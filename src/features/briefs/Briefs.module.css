@@ -13,6 +13,8 @@
   overflow-wrap: anywhere;
 }
 .page h1, .library h1 { font-size: var(--artifact-title); line-height: 1.04; letter-spacing: -.045em; font-weight: 680; }
+.page[data-embedded="true"] { --artifact-space: 0; --artifact-card: .9rem; width: 100%; gap: 1rem; }
+.page[data-embedded="true"] .evidence { grid-template-columns: minmax(0,1fr); }
 .page h2, .library h2 { font-size: var(--artifact-heading); line-height: 1.2; letter-spacing: -.025em; }
 .libraryHeader, .headerText, .editForm, .field, .libraryItem { display: grid; gap: var(--neth-gap-sm); min-width: 0; }
 .eyebrow, .evidenceKind {

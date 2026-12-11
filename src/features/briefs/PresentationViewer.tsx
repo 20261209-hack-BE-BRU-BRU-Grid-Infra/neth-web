@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button, Icon, IconButton } from "neth-web-ui-components";
 import type { Locale } from "@/features/preferences/locale";
@@ -95,12 +95,20 @@ interface PresentationViewerProps {
   slides: BriefSlide[];
   locale: Locale;
   additionalSources?: BriefSource[];
+  selectedSlide?: number;
+  onSelectSlide?: (index: number) => void;
+  wrapSlide?: (node: ReactNode) => ReactNode;
 }
 
-export function PresentationViewer({ title, slides, locale, additionalSources = [] }: PresentationViewerProps) {
+export function PresentationViewer({ title, slides, locale, additionalSources = [], selectedSlide, onSelectSlide, wrapSlide }: PresentationViewerProps) {
   const viewer = useRef<HTMLElement>(null);
   const stageId = useId();
-  const [selected, setSelected] = useState(0);
+  const [localSlide, setLocalSlide] = useState(0);
+  const selected = selectedSlide ?? localSlide;
+  function setSelected(position: number) {
+    setLocalSlide(position);
+    onSelectSlide?.(position);
+  }
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenError, setFullscreenError] = useState(false);
   const [downloadState, setDownloadState] = useState<"idle" | "preparing" | "started" | "error">("idle");
@@ -168,6 +176,9 @@ export function PresentationViewer({ title, slides, locale, additionalSources = 
 
   if (!current) return <p>{copy.empty}</p>;
 
+  const stage = <article id={stageId} className={styles.stage} data-slide-kind={current.kind}>
+    <SlideContent slide={current} locale={locale} index={index} count={slides.length} />
+  </article>;
   const sourceInventory = additionalSources.length > 0 && <>
     <p className={styles.sourceOrigin}>{copy.sourceOrigin}</p>
     <SourceLinks sources={additionalSources} locale={locale} />
@@ -207,9 +218,7 @@ export function PresentationViewer({ title, slides, locale, additionalSources = 
           )}
         </nav>
         <div className={styles.main}>
-          <article id={stageId} className={styles.stage} data-slide-kind={current.kind}>
-            <SlideContent slide={current} locale={locale} index={index} count={slides.length} />
-          </article>
+          {wrapSlide ? wrapSlide(stage) : stage}
           <div className={styles.navigation}>
             <IconButton icon="arrow-left" label={copy.previous} placement="top" data-action="previous-slide"
               disabled={index === 0} onClick={() => setSelected(index - 1)} />

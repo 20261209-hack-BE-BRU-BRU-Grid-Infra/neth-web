@@ -115,7 +115,7 @@ export function ArtifactNotes({ item, locale, onSaved, onConflict }: Props) {
     }
   }
 
-  return <section className={s.notesPanel} aria-labelledby={heading} aria-busy={busy}>
+  return <section className={s.notesPanel} aria-labelledby={heading} aria-busy={busy} data-editor-dirty={editedTitle || editedNotes}>
     <div className={s.sectionHeading}>
       <h2 id={heading}>{t.sectionNotes}</h2>
       {!draft && <button type="button" className={s.secondaryButton} data-action={`edit-${item.kind}`}

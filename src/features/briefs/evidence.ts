@@ -140,7 +140,16 @@ export function readBriefEvidence(content: unknown): BriefEvidence | null {
 }
 
 export function readPresentationSlides(content: unknown): BriefSlide[] {
-  return record(content) ? readSlides(content.slides) ?? [] : [];
+  if (!record(content)) return [];
+  const slides = readSlides(content.slides) ?? [];
+  const overrides = content.slide_overrides;
+  if (!record(overrides)) return slides;
+  return slides.map((slide, index) => {
+    const edit = overrides[String(index)];
+    if (!record(edit) || typeof edit.body !== "string") return slide;
+    const title = nonempty(edit.title);
+    return title ? { ...slide, title, body: edit.body } : slide;
+  });
 }
 
 export function readAdditionalPresentationSources(body: unknown, slides: BriefSlide[]): BriefSource[] {

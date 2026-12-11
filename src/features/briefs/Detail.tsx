@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { NethChat } from "neth-web-ui-chat";
 import { Icon } from "neth-web-ui-components";
+import { ChatPresence } from "@/features/collaboration/ChatPresence";
+import { DocumentPresence } from "@/features/collaboration/DocumentPresence";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
 import type { WorkspaceItem } from "@/features/scope/types";
@@ -13,37 +15,44 @@ import { BriefEvidence } from "./BriefEvidence";
 import { briefCopy } from "./copy";
 import { readAdditionalPresentationSources, readPresentationSlides } from "./evidence";
 import { PresentationViewer } from "./PresentationViewer";
+import { DocumentReview } from "./review/DocumentReview";
 import s from "./Briefs.module.css";
 
 type ArtifactKind = "brief" | "presentation";
+type DisplayOptions = {
+  embedded?: boolean;
+  onOpenDocument?: (kind: ArtifactKind, id: string) => void;
+  onOpenCanvas?: (briefId: string) => void;
+};
 
-export function ArtifactDetail({ id, kind }: { id: string; kind: ArtifactKind }) {
+export function ArtifactDetail({ id, kind, embedded, onOpenDocument, onOpenCanvas }: { id: string; kind: ArtifactKind } & DisplayOptions) {
   const { locale } = usePreferences();
   const t = briefCopy[locale];
   const { snapshot, customer, project, documents, loading, error, refresh, href } = useWorkspaceScope();
   const indexLabel = kind === "brief" ? t.allBriefs : t.allDecks;
   const metadata = documents.find(row => row.id === id && row.kind === kind && row.customer_id === customer?.id);
+  const Title = embedded ? "h2" : "h1";
 
   if (!snapshot || !customer || !project || !metadata) {
     const pending = loading && !error;
     const message = error ? t.unavailable : pending ? t.loading : !project ? t.selectProject : t.notFound;
-    return <section className={s.page} aria-busy={pending}>
-      <h1>{kind === "brief" ? t.brief : t.presentation}</h1>
+    return <section className={s.page} data-embedded={embedded} aria-busy={pending}>
+      <Title>{kind === "brief" ? t.brief : t.presentation}</Title>
       <p role={error ? "alert" : "status"}>{message}</p>
       {error && <button className={s.secondaryButton} onClick={() => { void refresh().catch(() => undefined); }}>{t.retry}</button>}
-      {!pending && <Link className={s.textLink} href={href(!project ? "/workspace/projects" : `/workspace/${kind}s`)}>
+      {!pending && !embedded && <Link className={s.textLink} href={href(!project ? "/workspace/projects" : `/workspace/${kind}s`)}>
         <Icon name="arrow-left" size={16} />{!project ? t.chooseProject : indexLabel}
       </Link>}
     </section>;
   }
 
   return <ScopedDocument key={`${snapshot.actor}/${customer.id}/${project.id}/${id}`} metadata={metadata}
-    kind={kind} project={project} actor={snapshot.actor} />;
+    kind={kind} project={project} actor={snapshot.actor} embedded={embedded} onOpenDocument={onOpenDocument} onOpenCanvas={onOpenCanvas}/>;
 }
 
-function ScopedDocument({ metadata, kind, project, actor }: {
+function ScopedDocument({ metadata, kind, project, actor, embedded, onOpenDocument, onOpenCanvas }: {
   metadata: WorkspaceItem; kind: ArtifactKind; project: WorkspaceItem; actor: string;
-}) {
+} & DisplayOptions) {
   const { locale } = usePreferences();
   const { readDocument, command, href, folders, chats, documents, error, refresh } = useWorkspaceScope();
   const router = useRouter();
@@ -52,6 +61,8 @@ function ScopedDocument({ metadata, kind, project, actor }: {
   const [readError, setReadError] = useState(false);
   const [creation, setCreation] = useState<"idle" | "pending" | "error">("idle");
   const [openChatId, setOpenChatId] = useState<string | null>(null);
+  const [selectedSlide, setSelectedSlide] = useState(0);
+  const Title = embedded ? "h2" : "h1";
   const panelId = useId();
   const creationId = useRef<string | null>(null);
   const generating = useRef(false);
@@ -109,13 +120,13 @@ function ScopedDocument({ metadata, kind, project, actor }: {
       if (!deck || deck.id !== requestedId || deck.kind !== "presentation" || deck.customer_id !== customerId) {
         throw new Error("Missing generated presentation");
       }
-      if (alive.current) router.push(href(`/workspace/presentations/${requestedId}`));
+      if (alive.current) openGenerated(requestedId);
     } catch {
       // A dropped response can follow a successful write. Reopen that same deck on retry.
       try {
         const existing = await readDocument(requestedId);
         if (existing.kind !== "presentation" || existing.body.brief_id !== id) throw new Error("Unrelated presentation");
-        if (alive.current) router.push(href(`/workspace/presentations/${requestedId}`));
+        if (alive.current) openGenerated(requestedId);
       } catch {
         if (alive.current) setCreation("error");
       }
@@ -124,32 +135,46 @@ function ScopedDocument({ metadata, kind, project, actor }: {
     }
   }
 
+  function openGenerated(target: string) {
+    if (embedded && onOpenDocument) onOpenDocument("presentation", target);
+    else router.push(href(`/workspace/presentations/${target}`));
+  }
+
+  function follow(kind: ArtifactKind, target: string) {
+    if (!embedded || !onOpenDocument) return undefined;
+    return (event: { preventDefault: () => void }) => {
+      event.preventDefault();
+      onOpenDocument(kind, target);
+    };
+  }
+
   const inProject = item && (item.parent_id === project.id || folders.some(folder => folder.id === item.parent_id)
     || (kind === "presentation" && documents.some(doc => doc.kind === "brief" && doc.id === item.parent_id)));
   const indexLabel = kind === "brief" ? t.allBriefs : t.allDecks;
   const typeLabel = kind === "brief" ? t.brief : t.presentation;
   if (!item || !inProject) {
-    return <section className={s.page} aria-busy={!readError && !item}>
-      <Link className={s.textLink} href={href(`/workspace/${kind}s`)}><Icon name="arrow-left" size={16}/>{indexLabel}</Link>
-      <h1>{typeLabel}</h1>
+    return <section className={s.page} data-embedded={embedded} aria-busy={!readError && !item}>
+      {!embedded && <Link className={s.textLink} href={href(`/workspace/${kind}s`)}><Icon name="arrow-left" size={16}/>{indexLabel}</Link>}
+      <Title>{typeLabel}</Title>
       <p role={readError ? "alert" : "status"}>{readError ? t.unavailable : item ? t.notFound : t.loading}</p>
       {readError && <button className={s.secondaryButton} onClick={() => { void reload(); }}>{t.retry}</button>}
     </section>;
   }
 
   const sourceChat = chats.find(chat => chat.id === item.body.chat_id);
-  const chatOpen = !!sourceChat && sourceChat.id === openChatId;
+  const chatOpen = !embedded && !!sourceChat && sourceChat.id === openChatId;
   const sourceBrief = documents.find(row => row.kind === "brief" && row.id === item.body.brief_id);
   const relatedDecks = kind === "brief" ? documents.filter(row => row.kind === "presentation" && row.parent_id === id) : [];
   const slides = kind === "presentation" ? readPresentationSlides(item.body) : [];
+  const slide = Math.min(selectedSlide, Math.max(0, slides.length - 1));
   const copiedRevision = typeof item.body.brief_revision === "number" ? item.body.brief_revision : null;
   const stale = sourceBrief && copiedRevision !== null && sourceBrief.revision > copiedRevision;
   const sourceTitle = typeof item.body.brief_title === "string" ? item.body.brief_title : sourceBrief?.title;
-  return <article className={s.page} data-artifact-kind={kind} data-artifact-id={id}>
-    <nav aria-label={t.projectLibrary} className={s.breadcrumbs}>
+  return <article className={s.page} data-embedded={embedded} data-artifact-kind={kind} data-artifact-id={id}>
+    {!embedded && <nav aria-label={t.projectLibrary} className={s.breadcrumbs}>
       <Link className={s.textLink} href={href(`/workspace/${kind}s`)}><Icon name="arrow-left" size={16}/>{indexLabel}</Link>
       <span aria-hidden="true">/</span><span>{project.title}</span>
-    </nav>
+    </nav>}
     {(readError || error) && <div role="alert" className={s.readError}><p>{t.unavailable}</p>
       <button className={s.secondaryButton} onClick={() => {
         if (error) void refresh().catch(() => undefined);
@@ -159,7 +184,7 @@ function ScopedDocument({ metadata, kind, project, actor }: {
     <header className={s.documentHeader}>
       <div className={s.headerText}>
         <p className={s.eyebrow}><Icon name={kind === "brief" ? "evidence" : "play"} size={16}/>{typeLabel}</p>
-        <h1>{item.title}</h1>
+        <Title>{item.title}</Title>
         <div className={s.metadata}>
           <span><Icon name="layers" size={15}/>{t.revision} {item.revision}</span>
           {item.body.requires_review === true && <span className={s.review}><Icon name="alert" size={15}/>{t.reviewRequired}</span>}
@@ -170,8 +195,10 @@ function ScopedDocument({ metadata, kind, project, actor }: {
           disabled={creation === "pending"} onClick={() => { void generate(); }}>
           <Icon name="play" size={17}/>{creation === "pending" ? t.creating : t.saveDeck}
         </button>
-        <Link className={s.secondaryButton} href={href("/workspace/canvas", {brief: id})}><Icon name="network" size={17}/>{t.openCanvas}</Link></>}
-        {sourceChat && <button type="button" className={s.secondaryButton} data-action="toggle-source-chat"
+        <Link className={s.secondaryButton} href={href("/workspace/canvas", {brief: id})}
+          onNavigate={embedded && onOpenCanvas ? event => { event.preventDefault(); onOpenCanvas(id); } : undefined}>
+          <Icon name="network" size={17}/>{t.openCanvas}</Link></>}
+        {!embedded && sourceChat && <button type="button" className={s.secondaryButton} data-action="toggle-source-chat"
           aria-expanded={chatOpen} aria-controls={panelId} onClick={() => setOpenChatId(chatOpen ? null : sourceChat.id)}>
           <Icon name={chatOpen ? "close" : "chat"} size={17}/>{chatOpen ? t.closeSourceChat : t.openSourceChat}
         </button>}
@@ -181,7 +208,8 @@ function ScopedDocument({ metadata, kind, project, actor }: {
     {relatedDecks.length > 0 && <nav aria-label={t.presentations} className={s.relatedDecks}>
       <h2>{t.presentations}</h2>
       <ul className={s.libraryList}>{relatedDecks.map(deck => <li key={deck.id}>
-        <Link className={s.libraryLink} href={href(`/workspace/presentations/${deck.id}`)} data-artifact-id={deck.id}>
+        <Link className={s.libraryLink} href={href(`/workspace/presentations/${deck.id}`)} data-artifact-id={deck.id}
+          onNavigate={follow("presentation", deck.id)}>
           <span className={s.libraryIcon}><Icon name="play" size={18}/></span>
           <span className={s.libraryItem}><strong>{deck.title}</strong><small>{t.revision} {deck.revision}</small></span>
           <Icon name="chevron-right" size={16}/>
@@ -189,23 +217,26 @@ function ScopedDocument({ metadata, kind, project, actor }: {
       </li>)}</ul>
     </nav>}
     <div className={s.readingSurface} data-chat-open={chatOpen}>
-      {sourceChat && <aside id={panelId} className={s.chatPanel} hidden={!chatOpen} aria-label={t.sourceChat} data-source-chat={sourceChat.id}>
-        {chatOpen && <NethChat key={sourceChat.id} chatId={sourceChat.id} chatTitle={sourceChat.title} Icon={Icon}
-          headingLevel={2} locale={locale} draftScope={JSON.stringify([actor, customerId, sourceChat.id, "artifact", id])}/>}
+      {!embedded && sourceChat && <aside id={panelId} className={s.chatPanel} hidden={!chatOpen} aria-label={t.sourceChat} data-source-chat={sourceChat.id}>
+        {chatOpen && <ChatPresence chatId={sourceChat.id}><NethChat key={sourceChat.id} chatId={sourceChat.id} chatTitle={sourceChat.title} Icon={Icon}
+          headingLevel={2} locale={locale} draftScope={JSON.stringify([actor, customerId, sourceChat.id, "artifact", id])}/></ChatPresence>}
       </aside>}
       <div className={s.documentContent}>
-    {kind === "brief" ? <BriefEvidence body={item.body} locale={locale}/> : <>
+    {kind === "brief" ? <DocumentPresence kind="brief" id={id}><BriefEvidence body={item.body} locale={locale}/></DocumentPresence> : <>
       {sourceTitle && <div className={s.origin}>
         <Icon name="evidence" size={20}/><div><small>{t.sourceBrief}{copiedRevision !== null && ` · ${t.revision} ${copiedRevision}`}</small>
-          {sourceBrief ? <Link href={href(`/workspace/briefs/${sourceBrief.id}`)}>{sourceTitle}</Link> : <span>{sourceTitle}</span>}
+          {sourceBrief ? <Link href={href(`/workspace/briefs/${sourceBrief.id}`)}
+            onNavigate={follow("brief", sourceBrief.id)}>{sourceTitle}</Link> : <span>{sourceTitle}</span>}
           {stale && <p>{t.newerDeck}</p>}
         </div>
       </div>}
-      <PresentationViewer title={item.title} locale={locale} slides={slides}
+      <PresentationViewer title={item.title} locale={locale} slides={slides} selectedSlide={slide} onSelectSlide={setSelectedSlide}
+        wrapSlide={node => <DocumentPresence kind="presentation" id={id} slide={slide}>{node}</DocumentPresence>}
         additionalSources={readAdditionalPresentationSources(item.body, slides)}/>
     </>}
+    <DocumentReview item={item} locale={locale} onSaved={accept} onConflict={reload} selectedSlide={slide} onSelectSlide={setSelectedSlide}/>
     <ArtifactNotes item={item} locale={locale} onSaved={accept} onConflict={reload}/>
-    {sourceChat && <Link className={s.origin} href={href(`/workspace/chat/${sourceChat.id}`)}>
+    {!embedded && sourceChat && <Link className={s.origin} href={href(`/workspace/chat/${sourceChat.id}`)}>
       <Icon name="chat" size={21}/><div><small>{t.sourceChat}</small><strong>{sourceChat.title}</strong></div><Icon name="arrow-right" size={18}/>
     </Link>}
       </div>
