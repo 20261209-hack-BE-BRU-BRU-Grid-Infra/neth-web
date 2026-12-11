@@ -7,6 +7,7 @@ import type { Locale } from "@/features/preferences/locale";
 import { briefCopy } from "./copy";
 import type { BriefSlide, BriefSource } from "./evidence";
 import { SourceLinks } from "./SourceLinks";
+import { StoredTrend } from "./StoredTrend";
 import styles from "./PresentationViewer.module.css";
 
 const en = {
@@ -79,9 +80,12 @@ function SlideContent({ slide, locale, index, count }: SlideContentProps) {
       <span className={styles.kind}>{copy.kinds[slide.kind]}</span>
       <span className={styles.position}>{index + 1} / {count}</span>
     </header>
-    <div className={styles.finding}>
-      <h2>{slide.title}</h2>
-      {slide.body && <p className={styles.body}>{slide.body}</p>}
+    <div className={styles.finding} data-chart={slide.history ? "monthly" : undefined}>
+      <div className={styles.slideText}>
+        <h2 dir="auto">{slide.title}</h2>
+        {slide.body && <p dir="auto" className={styles.body}>{slide.body}</p>}
+      </div>
+      {slide.history && <StoredTrend history={slide.history} locale={locale}/>}
     </div>
     {slide.sources.length > 0 && <div className={styles.sources}>
       <h3>{briefCopy[locale].sources}</h3>

@@ -113,7 +113,7 @@ function ScopedDocument({ metadata, kind, project, actor, embedded, onOpenDocume
     try {
       const result = await command({
         action: "create_presentation", customer_id: customerId, brief_id: item.id, parent_id: item.id,
-        id: requestedId, title: item.title,
+        id: requestedId, title: item.title, locale,
       });
       const deck = result.item;
       if (!deck || deck.id !== requestedId || deck.kind !== "presentation" || deck.customer_id !== customerId) {
@@ -220,7 +220,7 @@ function ScopedDocument({ metadata, kind, project, actor, embedded, onOpenDocume
         {chatOpen && <WorkspaceConversation actor={actor} chat={sourceChat} documentId={id}/>}
       </aside>}
       <div className={s.documentContent}>
-    {kind === "brief" ? <DocumentPresence kind="brief" id={id}><BriefEvidence body={item.body} locale={locale}/></DocumentPresence> : <>
+    {kind === "presentation" && <>
       {sourceTitle && <div className={s.origin}>
         <Icon name="evidence" size={20}/><div><small>{t.sourceBrief}{copiedRevision !== null && ` · ${t.revision} ${copiedRevision}`}</small>
           {sourceBrief ? <Link href={href(`/workspace/briefs/${sourceBrief.id}`)}
@@ -232,7 +232,10 @@ function ScopedDocument({ metadata, kind, project, actor, embedded, onOpenDocume
         wrapSlide={node => <DocumentPresence kind="presentation" id={id} slide={slide}>{node}</DocumentPresence>}
         additionalSources={readAdditionalPresentationSources(item.body, slides)}/>
     </>}
-    <DocumentReview item={item} locale={locale} onSaved={accept} onConflict={reload} selectedSlide={slide} onSelectSlide={setSelectedSlide}/>
+    <DocumentReview item={item} locale={locale} onSaved={accept} onConflict={reload} selectedSlide={slide} onSelectSlide={setSelectedSlide}
+      renderBrief={kind === "brief" ? editor => <DocumentPresence kind="brief" id={id}>
+        <BriefEvidence body={item.body} locale={locale} summaryEditor={editor}/>
+      </DocumentPresence> : undefined}/>
     <ArtifactNotes item={item} locale={locale} onSaved={accept} onConflict={reload}/>
     {!embedded && sourceChat && <Link className={s.origin} href={href(`/workspace/chat/${sourceChat.id}`)}>
       <Icon name="chat" size={21}/><div><small>{t.sourceChat}</small><strong>{sourceChat.title}</strong></div><Icon name="arrow-right" size={18}/>

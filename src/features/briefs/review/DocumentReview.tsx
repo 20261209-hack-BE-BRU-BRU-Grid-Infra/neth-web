@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Select } from "neth-web-ui-components";
 import type { Locale } from "@/features/preferences/locale";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
@@ -23,14 +23,16 @@ type Props = {
   onSelectSlide?: (index: number) => void;
 };
 
-export function DocumentReview(props: Props) {
+export function DocumentReview({ renderBrief, ...props }: Props & { renderBrief?: (editor: ReactNode) => ReactNode }) {
   const { snapshot } = useWorkspaceScope();
-  if (!snapshot || props.item.customer_id !== snapshot.customer.id) return null;
-  const role = snapshot.members.find(member => member.actor === snapshot.actor)?.role;
-  if (role !== "owner" && role !== "editor") return null;
+  const role = snapshot?.members.find(member => member.actor === snapshot.actor)?.role;
+  if (!snapshot || props.item.customer_id !== snapshot.customer.id || (role !== "owner" && role !== "editor")) {
+    return renderBrief ? renderBrief(null) : null;
+  }
   const storageKey = draftStorageKey(snapshot.actor, snapshot.customer.id, props.item.id);
+  const editor = <ContentEditor key={storageKey} {...props} storageKey={storageKey}/>;
   return <>
-    <ContentEditor key={storageKey} {...props} storageKey={storageKey}/>
+    {renderBrief ? renderBrief(editor) : editor}
     <ReviewComments key={storageKey + "-comments"} item={props.item} locale={props.locale} onSaved={props.onSaved}/>
   </>;
 }
@@ -111,7 +113,7 @@ function ContentEditor({ item, locale, onSaved, onConflict, selectedSlide, onSel
   if (!target) return null;
   const section = deck ? copy.slide + " " + (index + 1) : copy.summary;
   const label = target.author && members.find(member => member.actor === target.author)?.label;
-  return <section className={s.notesPanel} aria-labelledby={heading} data-review-content={item.kind} data-editor-dirty={changed}>
+  return <section className={deck ? s.notesPanel : s.narrative} aria-labelledby={heading} data-review-content={item.kind} data-editor-dirty={changed}>
     <div className={s.sectionHeading}>
       <h2 id={heading}>{section}</h2>
       {!draft && <button type="button" className={s.secondaryButton} data-action="edit-document-content"
@@ -119,6 +121,7 @@ function ContentEditor({ item, locale, onSaved, onConflict, selectedSlide, onSel
         {deck ? copy.editSlide : copy.editSummary}
       </button>}
     </div>
+    {!deck && !draft && <p dir="auto">{target.fields.text}</p>}
     {deck && <Select label={copy.select} caption={copy.select} data-scope="review-slide"
       value={String(index)} disabled={!!draft}
       options={slides.map((slide, i) => ({value: String(i), label: `${i + 1}. ${slide.title}`}))}
@@ -134,7 +137,6 @@ function ContentEditor({ item, locale, onSaved, onConflict, selectedSlide, onSel
         {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(target.updated * 1000)}
       </time>}
     </p>}
-    {!draft && !deck && <p className={s.notesText} dir="auto">{target.fields.text}</p>}
     {!sameFields(target.fields, target.original) && <details className={s.evidenceDetails}>
       <summary>{copy.original}</summary>
       {deck && <strong dir="auto">{target.original.title}</strong>}
