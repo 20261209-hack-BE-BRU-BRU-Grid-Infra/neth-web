@@ -1,0 +1,24 @@
+.notes {
+  display: grid;
+  gap: var(--neth-gap-sm);
+  padding-block-start: var(--neth-gap-md);
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.notes header, .tags { display: flex; align-items: center; flex-wrap: wrap; gap: var(--neth-gap-xs); }
+.notes header { justify-content: space-between; }
+.notes h4 { margin: 0; font-size: .9rem; }
+.notes a { color: inherit; text-underline-offset: .2em; }
+.notes header a { display: inline-flex; align-items: center; gap: var(--neth-gap-xs); font-size: .75rem; }
+.notes ul { display: grid; gap: var(--neth-gap-sm); list-style: none; margin: 0; padding: 0; }
+.notes li {
+  padding: var(--neth-gap-sm) var(--neth-gap-md);
+  border-inline-start: .15rem solid var(--accent);
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  overflow-wrap: anywhere;
+}
+.notes li a { font-size: .82rem; font-weight: 650; }
+.notes li p { margin-block: var(--neth-gap-xs); white-space: pre-wrap; font-size: .88rem; line-height: 1.5; }
+.tags span { border: 1px solid var(--line); border-radius: var(--neth-radius-pill); padding-inline: var(--neth-gap-sm); font-size: .72rem; }
+.status { margin: 0; color: var(--muted); font-size: .82rem; }
+.notes button { justify-self: start; }

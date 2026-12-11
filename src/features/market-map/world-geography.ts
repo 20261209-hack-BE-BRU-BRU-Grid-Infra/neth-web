@@ -57,7 +57,7 @@ export function loadWorldGeography(): Promise<WorldCountry[]> {
 // The same rounded coordinates drive display and lookup. Only parse candidates on demand.
 const ringsByCountry = new WeakMap<WorldCountry, Point[][]>();
 
-function ringsFor(country: WorldCountry) {
+export function ringsFor(country: WorldCountry) {
   let rings = ringsByCountry.get(country);
   if (rings) return rings;
   rings = country.path.slice(1, -1).split("ZM").map((ring) => ring.split(" ").map((pair) => {

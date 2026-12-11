@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { MarketSignal, MarketSnapshot } from "../geography/model";
-import { changeFromLastMonth, countriesToFetch, countryClients, countrySignals } from "./mapModel";
+import { changeFromLastMonth, countriesToFetch, countryClients, countrySignals, latestMarketReadings } from "./mapModel";
 
 test("tenant client markers count distinct authorized customers, including unsupported regions", () => {
   const client = { id: "a", name: "Copper Buyer", country: "US", role: "owner" as const };
@@ -25,4 +25,21 @@ test("monthly change requires consecutive published months", () => {
     history: [{ date: "2026-02-01", value: 100 }, { date: "2026-03-01", value: 110 }] };
   assert.ok(Math.abs((changeFromLastMonth(signal) ?? 0) - 0.1) < 1e-8);
   assert.equal(changeFromLastMonth({ ...signal, history: [{ date: "2026-01-01", value: 100 }, { date: "2026-03-01", value: 110 }] }), undefined);
+});
+
+test("world activity shows one latest verified observation per reporting geography", () => {
+  const reading = (country: "BE" | "DE", observed_at: string) => ({
+    signal: { country, source: "Eurostat" as const, observed_at, url: "https://ec.europa.eu", unit: "Index", value: 104 },
+    status: { country, source: "Eurostat" as const, status: "ok" as const },
+  });
+  const old = reading("BE", "2026-06-01");
+  const latest = reading("BE", "2026-10-01");
+  const german = reading("DE", "2026-09-01");
+  const result = latestMarketReadings([
+    { country: "DE", entries: { cable: german } },
+    { country: "EU", entries: { power_market: latest } },
+    { country: "BE", entries: { cable: old, line: latest } },
+    { country: "FR", entries: {} },
+  ]);
+  assert.deepEqual(result.map(row => [row.signal.country, row.material]), [["BE", "line"], ["DE", "cable"]]);
 });

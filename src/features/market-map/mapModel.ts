@@ -35,3 +35,11 @@ export function changeFromLastMonth(signal: MarketSignal) {
   if (monthNumber(signal.observed_at) - monthNumber(previous.date) !== 1 || previous.value <= 0) return;
   return signal.value / previous.value - 1;
 }
+
+export function latestMarketReadings(markets: readonly MarketSnapshot[]) {
+  const time = (entry: { signal: MarketSignal }) => Date.parse(entry.signal.observed_at);
+  return markets.flatMap(market => {
+    const [latest] = countrySignals(market).sort((a, b) => time(b) - time(a));
+    return latest ? [latest] : [];
+  }).sort((a, b) => time(b) - time(a) || a.signal.country.localeCompare(b.signal.country));
+}

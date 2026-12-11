@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Button, Icon } from "neth-web-ui-components";
+import { Button, Icon, IconButton, Select } from "neth-web-ui-components";
 import { marketName } from "../geography/markets";
 import { isMarket, MARKETS } from "../geography/model";
 import { usePreferences } from "../preferences/Preferences";
 import { useWorkspaceScope } from "../scope/WorkspaceScope";
 import { COPY } from "../shell/copy";
 import { mapCopy } from "./copy";
-import { MarketDetails } from "./MarketDetails";
+import { MarketDetails, WorldActivity } from "./MarketDetails";
+import { ProjectMarketNotes } from "./ProjectMarketNotes";
+import { GlobePlot } from "./GlobePlot";
 import { MapPlot } from "./MapPlot";
 import { countriesToFetch, countryClients, countrySignals } from "./mapModel";
 import { resolveMarketCountry, useSelectedMarketCountry, useSetMarketCountry } from "./selectedCountry";
@@ -28,6 +30,9 @@ function Atlas({ initialCountry = "EU", compact, onCountryChange }: MapProps) {
   const selected = usesRoomHistory ? initialCountry : view.country;
   const focused = selected === view.country ? view.focused : selected !== "EU";
   const [all, setAll] = useState(false);
+  const [panel, setPanel] = useState<"world" | "country" | null>(compact ? "country" : null);
+  const activityButton = useRef<HTMLButtonElement>(null);
+  const inspector = useRef<HTMLElement>(null);
   const [countries, setCountries] = useState<WorldCountry[]>([]);
   const [mapError, setMapError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -39,8 +44,8 @@ function Atlas({ initialCountry = "EU", compact, onCountryChange }: MapProps) {
   const countryOptions = useMemo(() =>
     [...new Set([...MARKETS, ...clients.keys(), ...countries.map(row => row.code), selected])]
       .filter(code => /^[A-Z]{2}$/.test(code))
-      .map(code => ({ code, name: marketName(code, locale) }))
-      .sort((a, b) => a.name.localeCompare(b.name, locale)), [countries, clients, locale, selected]);
+      .map(code => ({ value: code, label: marketName(code, locale) }))
+      .sort((a, b) => a.label.localeCompare(b.label, locale)), [countries, clients, locale, selected]);
   const requested = countriesToFetch(selected, clients.keys(), all);
   const { feeds, refresh } = useMapFeeds(requested);
   const clientCountries = useMemo(() => new Set(clients.keys()), [clients]);
@@ -69,12 +74,38 @@ function Atlas({ initialCountry = "EU", compact, onCountryChange }: MapProps) {
     if (compact && (isMarket(selected) || countries.some(row => row.code === selected))) setRoomCountry?.(selected);
   }, [compact, countries, selected, setRoomCountry]);
 
+  useEffect(() => {
+    if (!panel || compact || !inspector.current) return;
+    const frame = inspector.current.previousElementSibling;
+    const stacked = frame && inspector.current.getBoundingClientRect().top >= frame.getBoundingClientRect().bottom - 1;
+    inspector.current.focus({ preventScroll: !stacked });
+  }, [compact, panel, selected]);
+
   function select(code: string) {
     locationRequest.current++;
     setLocation(undefined);
     setView({ country: code, focused: code !== "EU" });
+    setPanel("country");
+    if (!compact) setAll(false);
     if (compact && (isMarket(code) || countries.some(row => row.code === code))) setRoomCountry?.(code);
     onCountryChange?.(code);
+  }
+
+  function openActivity() {
+    locationRequest.current++;
+    setLocation(undefined);
+    setView({ country: selected, focused: false });
+    if (!compact) {
+      setPanel("world");
+      setAll(true);
+    }
+  }
+
+  function closeActivity() {
+    setPanel(null);
+    setAll(false);
+    setView({ country: selected, focused: false });
+    activityButton.current?.focus({ preventScroll: true });
   }
 
   function locate() {
@@ -102,27 +133,52 @@ function Atlas({ initialCountry = "EU", compact, onCountryChange }: MapProps) {
       <Button variant="secondary" type="button" onClick={locate} disabled={location === "locateWait"} data-map-locate="">
         <Icon name="globe" size={16} />{c.locate}</Button></header>
     {location && <p role="status" className={styles.notice}>{c[location]}</p>}
-    <div className={styles.surface} data-compact={Boolean(compact)}>
+    <div className={styles.surface} data-compact={Boolean(compact)} data-open={Boolean(panel)}>
       <div className={styles.frame}>
         <div className={styles.plotHeader}><span><i className={styles.legendSignal}/>{c.signal}</span>
           <span><i className={styles.legendClient}/>{c.footprint}</span>
-          <button type="button" className={styles.world} disabled={!focused} onClick={() => {
-            locationRequest.current++; setLocation(undefined); setView({ country: selected, focused: false });
-          }}>{c.world}<Icon name="globe" size={14}/></button></div>
-        {countries.length ? <MapPlot countries={countries} clients={clientCountries} locale={locale} pins={pins}
-            selected={selected} focused={focused} select={select} />
+          <button type="button" ref={activityButton} className={styles.world} data-map-activity=""
+            disabled={Boolean(compact && !focused)} onClick={openActivity}>
+            {compact ? c.world : c.activity}<Icon name={compact ? "globe" : "arrow-right"} size={14}/></button></div>
+        {countries.length
+          ? compact ? <MapPlot countries={countries} clients={clientCountries} locale={locale} pins={pins}
+              selected={selected} focused={focused} select={select}/>
+            : <GlobePlot countries={countries} pins={pins} locale={locale} selected={selected}
+                focused={focused} select={select} openActivity={openActivity}/>
           : <div className={styles.loadingPlot} role="status">{mapError ? <>
               {c.mapError} <button type="button" className={styles.textButton} onClick={() => setAttempt(value => value + 1)}>
                 {COPY[locale].retry}</button></> : COPY[locale].loading}</div>}
-        <div className={styles.mapFooter}><label><span>{c.select}</span><select name="map-country" value={selected}
-          onChange={event => select(event.target.value)}>{countryOptions.map(({code, name}) =>
-            <option key={code} value={code}>{name}</option>)}</select></label>
-          <button type="button" className={styles.allButton} disabled={pending} onClick={() => { if (all) refresh(); setAll(true); }}>
+        <div className={styles.mapFooter}><Select data-scope="map-country" label={c.select} placeholder={c.select}
+          value={panel === "country" ? selected : ""} options={countryOptions} onChange={select}
+          icon="globe" className={styles.countrySelect}/>
+          <button type="button" className={styles.allButton} disabled={pending} onClick={() => {
+            if (all) refresh();
+            if (compact) setAll(true); else openActivity();
+          }}>
             <Icon name="refresh" size={14} />{pending ? c.checking : c.all}</button></div>
         <small className={styles.credit}><a href="https://www.naturalearthdata.com/" rel="noopener noreferrer" target="_blank">Natural Earth · 1:50m</a></small>
       </div>
-      <MarketDetails country={selected} customers={clients.get(selected) ?? []} data={feed?.data} problem={feed?.problem}
-        locale={locale} href={scope.href("/workspace/markets", { country: selected })} refresh={refresh}/>
+      {panel && <section className={styles.inspector} data-map-detail={panel === "world" ? "world" : selected}
+        tabIndex={-1} ref={inspector} aria-labelledby={id + "-detail"} onKeyDown={event => {
+          if (event.key === "Escape" && !compact && !event.defaultPrevented) { event.preventDefault(); closeActivity(); }
+        }}>
+        <header className={styles.detailsHead}>
+          <h3 id={id + "-detail"}>{panel === "world" ? c.activity : marketName(selected, locale)}</h3>
+          {!compact && <IconButton icon="close" label={c.close} onClick={closeActivity} data-map-close="" />}
+        </header>
+        <div className={styles.tags} data-map-tags="" role="group" aria-label={c.tags}>
+          {panel === "world" ? <><span>Eurostat · {marketName("EU", locale)}</span><span>Elia · {marketName("BE", locale)}</span></> : <span>{selected}</span>}
+          {panel === "country" && clients.has(selected) && <span>{c.clients}</span>}
+        </div>
+        {panel === "world" && <p data-map-note="" className={styles.note}>{c.coverage}</p>}
+        {!compact && <ProjectMarketNotes country={panel === "world" ? undefined : selected} locale={locale}/>}
+        {panel === "world" ? <WorldActivity markets={Object.values(feeds).flatMap(value => value.data ? [value.data] : [])}
+          pending={pending} unavailable={Object.values(feeds).some(value => value.problem ||
+            Object.values(value.data?.entries ?? {}).some(row => row.status?.status === "unavailable"))}
+          locale={locale} select={select}/>
+          : <MarketDetails country={selected} customers={clients.get(selected) ?? []} data={feed?.data} problem={feed?.problem}
+            locale={locale} href={scope.href("/workspace/markets", { country: selected })} refresh={refresh}/>}
+      </section>}
     </div>
   </section>;
 }

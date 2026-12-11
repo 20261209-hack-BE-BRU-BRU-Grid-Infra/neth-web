@@ -9,10 +9,16 @@ const en = {
   noData: "No observations are published for this country in the available feeds.", source: "Source",
   previous: "from previous month", shape: "World map with selectable market and client markers",
   mapError: "The map could not load. You can still select a market.",
+  activity: "World activity", close: "Close market activity", notes: "Market notes", tags: "Tags",
+  latest: "Latest published observation per market", noReadings: "No verified readings are available from the checked markets.",
+  coverage: "Eurostat covers EU producer prices. Elia covers Belgian electricity balancing. Countries outside those markets have no connected price feed.",
 };
 export const mapCopy: Record<Locale, typeof en> = {
   en,
   es: {
+    activity: "Actividad mundial", close: "Cerrar la actividad del mercado", notes: "Notas del mercado", tags: "Etiquetas",
+    latest: "Última observación publicada por mercado", noReadings: "Los mercados consultados no tienen observaciones verificadas disponibles.",
+    coverage: "Eurostat cubre los precios industriales de la UE y Elia, el balance eléctrico belga. Los demás países no tienen una fuente de precios conectada.",
     title: "Atlas de mercados", select: "País o región", locate: "Usar mi ubicación", world: "Vista mundial",
     signal: "Señales de mercado", clients: "Clientes", all: "Consultar todos los mercados de la UE", checking: "Consultando mercados…",
     footprint: "Países con clientes", details: "Abrir el histórico del mercado",
@@ -22,6 +28,9 @@ export const mapCopy: Record<Locale, typeof en> = {
     previous: "frente al mes anterior", shape: "Mapa mundial con marcadores seleccionables de mercados y clientes", mapError: "No se pudo cargar el mapa. Puedes elegir un mercado.",
   },
   de: {
+    activity: "Weltweites Marktgeschehen", close: "Marktgeschehen schließen", notes: "Marktnotizen", tags: "Schlagwörter",
+    latest: "Letzte veröffentlichte Beobachtung je Markt", noReadings: "Für die geprüften Märkte liegen keine bestätigten Werte vor.",
+    coverage: "Eurostat erfasst Erzeugerpreise in der EU, Elia den belgischen Stromausgleich. Für Länder außerhalb dieser Märkte ist keine Preisquelle angebunden.",
     title: "Marktatlas", select: "Land oder Region", locate: "Meinen Standort verwenden", world: "Weltansicht",
     signal: "Marktsignale", clients: "Kunden", all: "Alle EU-Märkte prüfen", checking: "Märkte werden geprüft…",
     footprint: "Länder mit Kunden", details: "Marktverlauf öffnen",
@@ -31,6 +40,9 @@ export const mapCopy: Record<Locale, typeof en> = {
     previous: "gegenüber dem Vormonat", shape: "Weltkarte mit auswählbaren Markt- und Kundenmarkierungen", mapError: "Die Karte konnte nicht geladen werden. Sie können einen Markt auswählen.",
   },
   fr: {
+    activity: "Activité mondiale", close: "Fermer l’activité des marchés", notes: "Notes de marché", tags: "Étiquettes",
+    latest: "Dernière observation publiée par marché", noReadings: "Aucune observation vérifiée n’est disponible pour les marchés consultés.",
+    coverage: "Eurostat couvre les prix à la production dans l’UE et Elia, l’équilibrage électrique en Belgique. Aucune source de prix n’est connectée pour les autres pays.",
     title: "Atlas des marchés", select: "Pays ou région", locate: "Utiliser ma position", world: "Vue mondiale",
     signal: "Signaux du marché", clients: "Clients", all: "Consulter tous les marchés de l’UE", checking: "Consultation en cours…",
     footprint: "Pays avec des clients", details: "Ouvrir l’historique du marché",
@@ -40,6 +52,9 @@ export const mapCopy: Record<Locale, typeof en> = {
     previous: "par rapport au mois précédent", shape: "Carte mondiale avec marqueurs de marchés et de clients sélectionnables", mapError: "La carte n’a pas pu être chargée. Vous pouvez choisir un marché.",
   },
   it: {
+    activity: "Attività mondiale", close: "Chiudi l’attività dei mercati", notes: "Note di mercato", tags: "Etichette",
+    latest: "Ultima osservazione pubblicata per mercato", noReadings: "Nessuna osservazione verificata disponibile per i mercati consultati.",
+    coverage: "Eurostat copre i prezzi alla produzione nell’UE ed Elia il bilanciamento elettrico belga. Per gli altri paesi non è collegata alcuna fonte di prezzi.",
     title: "Atlante dei mercati", select: "Paese o regione", locate: "Usa la mia posizione", world: "Vista mondiale",
     signal: "Segnali di mercato", clients: "Clienti", all: "Verifica tutti i mercati UE", checking: "Verifica dei mercati…",
     footprint: "Paesi con clienti", details: "Apri lo storico del mercato",
