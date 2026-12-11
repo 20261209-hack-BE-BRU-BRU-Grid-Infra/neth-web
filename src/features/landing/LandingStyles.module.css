@@ -93,7 +93,7 @@
   background: color-mix(in srgb, var(--accent) 7%, var(--panel));
   color: var(--accent);
 }
-.toolText { display: grid; gap: .28rem; min-width: 0; }
+.toolText { display: grid; gap: .28rem; min-width: 0; overflow-wrap: anywhere; }
 .toolText strong { font-size: 1.08rem; line-height: 1.25; letter-spacing: -.019em; font-weight: 680; }
 .toolText > span { color: var(--muted); font-size: .91rem; line-height: 1.46; text-wrap: pretty; }
 .arrow { display: grid; place-items: center; height: 1.5rem; color: var(--muted); }
