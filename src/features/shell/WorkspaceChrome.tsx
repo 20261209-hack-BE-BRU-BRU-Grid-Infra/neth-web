@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "neth-web-ui-components";
@@ -14,6 +14,18 @@ import { navigation, sectionFor, sections } from "./workspaceNav";
 import { PreferenceTools } from "./PreferenceTools";
 import { Sidebar } from "./Sidebar";
 import s from "./WorkspaceStyles.module.css";
+
+function keepFocusInDrawer(event: KeyboardEvent<HTMLDialogElement>) {
+  if (event.key !== "Tab" || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+  const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("a[href],button,select,input,textarea,[tabindex]"))
+    .filter(control => control.tabIndex >= 0 && !control.matches(":disabled") && control.getClientRects().length > 0);
+  const first = controls[0], last = controls[controls.length - 1];
+  if (!first || !last) return;
+  if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
 
 export function WorkspaceChrome({user, onIdentityChange, children}: {
   user: User; onIdentityChange: () => void; children: ReactNode;
@@ -105,7 +117,7 @@ export function WorkspaceChrome({user, onIdentityChange, children}: {
         <Icon name="menu" size={18}/><span>{t.more}</span>
       </button>
     </nav>
-    <dialog ref={dialog} id="workspace-navigation-dialog" className={s.drawer} aria-label={copy.nav}
+    <dialog ref={dialog} id="workspace-navigation-dialog" className={s.drawer} aria-label={copy.nav} onKeyDown={keepFocusInDrawer}
       onClose={() => setMenuOpen(false)} onClick={event => { if (event.target === dialog.current) closeMenu(); }}>
       <Sidebar {...common} onClose={closeMenu}/>
     </dialog>

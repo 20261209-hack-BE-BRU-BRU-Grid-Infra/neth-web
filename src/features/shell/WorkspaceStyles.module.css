@@ -54,6 +54,12 @@
 .mobileTabs a[aria-current="page"],.mobileTabs button[data-current="true"] { color:var(--accent); font-weight:700; }
 .drawer { margin:0; width:min(19.2rem, 93vw); max-width:100vw; height:100dvh; max-height:100dvh; padding:0; border:0; border-inline-end:1px solid var(--line); color:var(--ink); background:var(--nav-background); }
 .drawer::backdrop { background:rgb(0 0 0/.58); }
+.drawer .brand, .drawer .navLink, .drawer .customerControl select { min-height: max(44px, var(--neth-control-size)); }
+@media (max-width: 36rem) {
+  .toolbar, .preferences { flex-wrap: wrap; }
+  .context { flex: 1 1 7rem; max-width: 100%; }
+  .preferences { max-width: 100%; margin-inline-start: auto; }
+}
 @media (min-width: 35rem) { .contextIcon { display:grid; } .preferences { gap:.5rem; } .context select { max-width:22rem; } }
 @media (max-width: 34rem) { .toolbar .preferences > button:last-child:not([data-action="theme"]) { max-width:5rem; font-size:.65rem; padding-inline:.35rem; } }
 @media (min-width: 58rem) {
