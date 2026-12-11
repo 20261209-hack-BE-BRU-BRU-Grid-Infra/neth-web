@@ -1,0 +1,93 @@
+.fields {
+  --control-height: 2rem;
+  --inset: .65rem;
+  display: grid;
+  gap: var(--pad);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.label, .references { display: grid; gap: var(--gap); min-width: 0; }
+.label { color: var(--ink); font: 640 var(--neth-font-small) / 1.3 var(--neth-font); }
+.label textarea, .url {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--edge);
+  border-radius: var(--round);
+  background: transparent;
+  color: var(--ink);
+}
+.label textarea {
+  min-height: 6rem;
+  resize: vertical;
+  padding: var(--inset);
+  font: 450 var(--neth-font-small) / 1.45 var(--neth-font);
+  border-color: var(--subtle);
+}
+.url { display: flex; align-items: center; gap: var(--gap); padding-inline: var(--inset); color: var(--subtle); }
+.url:focus-within { border-color: var(--subtle); }
+.url input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--round);
+  background: transparent;
+  color: var(--ink);
+  font: 450 var(--neth-font-small) / 1.4 var(--neth-font);
+}
+.drop, .pick { display: grid; place-items: center; align-content: center; gap: var(--gap); }
+.drop {
+  min-height: 6rem;
+  box-sizing: border-box;
+  padding: var(--inset);
+  text-align: center;
+  color: var(--subtle);
+  border: 1px dashed var(--edge);
+  border-radius: var(--round);
+  background: var(--raised);
+  font-size: var(--neth-font-small);
+}
+.drop[data-over] { border-color: var(--ink); }
+.pick, .url button, .items button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  min-width: var(--control-height);
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: var(--round);
+}
+.pick { gap: var(--gap); padding-inline: var(--inset); border: 1px solid var(--edge); font-weight: 600; }
+.fields button:not(.drop):not(:disabled):hover { background: var(--raised); }
+.drop:not(:disabled):hover { border-color: var(--subtle); }
+.hint, .error { font-size: .79rem; line-height: 1.35; color: var(--subtle); }
+.error { color: var(--neth-danger); }
+.items { display: grid; gap: var(--gap); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.items li { display: flex; align-items: flex-start; gap: var(--gap); min-width: 0; border-bottom: 1px solid var(--edge); }
+.source, .preview { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--ink); font-size: var(--neth-font-small); }
+.source, .preview summary { padding-block: var(--gap); }
+.preview summary { cursor: pointer; }
+.preview pre {
+  max-height: 8rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--raised);
+  margin: 0 0 var(--gap);
+  padding: var(--inset);
+  border-radius: var(--round);
+  user-select: text;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drop, .url, .fields button { transition: border-color var(--short), background-color var(--short); }
+}
+@media (pointer: coarse) {
+  .fields { --control-height: var(--neth-control-size); }
+}
