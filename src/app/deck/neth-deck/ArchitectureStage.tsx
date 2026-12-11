@@ -4,7 +4,7 @@ import { architectureCopy } from "./architectureCopy";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { deckCopy, type DeckLocale } from "./copy";
 import { kinds, type ArchitectureSection } from "./story";
-import { apertusSource, technologyCopy, type TechnologyStage } from "./technologyCopy";
+import { apertusSource, technologyCopy, technologyReplayLabels, type TechnologyStage } from "./technologyCopy";
 import { TechnologyDiagram } from "./TechnologyDiagram";
 import styles from "./ArchitectureStage.module.css";
 
@@ -63,13 +63,29 @@ function DiagramDetail({ locale, step, description, children }: {
 
 export function ArchitectureStage({ locale, index, section, onNavigate, controls }: StageProps) {
   const copy = architectureCopy[locale], step = index - section.start;
+  const [replay, setReplay] = useState(0);
   const content = section.technology ? technologyCopy[locale] : copy;
   const technology = section.technology && technologyCopy[locale].stages[step];
-  const description = technology ? technology.nodes.map(node => node.join(", ")).join(". ") : copy.diagram;
+  const description = technology ? technology.nodes.flatMap((node, i) =>
+    [node.join(", "), technology.connections[i]].filter(Boolean)).join(". ") : copy.diagram;
   const renderDiagram = (print: boolean) => technology
-    ? <TechnologyDiagram stage={technology} step={step} />
+    ? <TechnologyDiagram key={`${locale}-${step}-${replay}`} stage={technology} step={step} interactive={!print} />
     : <ArchitectureDiagram step={step} labels={copy.badges} classifierLabels={copy.classifierLabels} print={print} />;
   const canAdvance = index < kinds.length - 1;
+  let canvas: ReactNode;
+  if (technology) {
+    canvas = <div className={`${styles.diagram} ${styles.technologyCanvas}`} data-architecture-diagram
+      role={onNavigate ? "group" : "img"} aria-label={description}>
+      {onNavigate && canAdvance && <button type="button" className={styles.advanceCanvas} aria-label={copy.next}
+        onClick={() => onNavigate(index + 1)} />}
+      {renderDiagram(!onNavigate)}
+    </div>;
+  } else if (onNavigate && canAdvance) {
+    canvas = <button type="button" className={styles.diagram} data-architecture-diagram
+      aria-label={`${description} ${copy.next}`} onClick={() => onNavigate(index + 1)}>{renderDiagram(false)}</button>;
+  } else {
+    canvas = <div className={styles.diagram} data-architecture-diagram role="img" aria-label={description}>{renderDiagram(true)}</div>;
+  }
   return <section className={styles.stage} data-architecture-step={step + 1}
     data-deck-slide={kinds[index]} data-layout="architecture" aria-label={copy.count(step + 1)}>
     <header className={styles.header}>
@@ -77,9 +93,7 @@ export function ArchitectureStage({ locale, index, section, onNavigate, controls
       <h1>{content.title}</h1><span className={styles.count}>{copy.count(step + 1)}</span>
     </header>
     <div className={styles.content}>
-      {onNavigate && canAdvance ? <button type="button" className={styles.diagram} data-architecture-diagram
-        aria-label={`${description} ${copy.next}`} onClick={() => onNavigate(index + 1)}>{renderDiagram(false)}</button>
-        : <div className={styles.diagram} data-architecture-diagram role="img" aria-label={description}>{renderDiagram(!onNavigate)}</div>}
+      {canvas}
       <Explanation stages={content.stages} step={step} modelTitle={section.technology ? undefined : technologyCopy[locale].stages[3].title} />
     </div>
     {onNavigate && <footer className={styles.footer}>
@@ -96,8 +110,12 @@ export function ArchitectureStage({ locale, index, section, onNavigate, controls
           aria-current={i === step ? "step" : undefined} data-complete={i < step}
           onClick={() => onNavigate(section.start + i)}><i aria-hidden="true" /></button>)}
       </nav>
-      {canAdvance && <span className={styles.hint}>{copy.hint}</span>}
-      <DiagramDetail locale={locale} step={step} description={description}>{renderDiagram(true)}</DiagramDetail>
+      {technology
+        ? <button type="button" className={styles.replay} data-tech-replay onClick={() => setReplay(value => value + 1)}>
+            <Icon name="refresh" size="1em" />{technologyReplayLabels[locale]}
+          </button>
+        : canAdvance && <span className={styles.hint}>{copy.hint}</span>}
+      <DiagramDetail locale={locale} step={step} description={description}>{renderDiagram(!technology)}</DiagramDetail>
       {controls && <details className={styles.settings}>
         <summary aria-label={deckCopy[locale].deck}>{deckCopy[locale].deck}<Icon name="chevron-down" size="1em" /></summary>
         <div>{controls}</div>
