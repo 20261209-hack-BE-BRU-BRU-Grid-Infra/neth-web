@@ -46,7 +46,7 @@ function DiagramDetail({ locale, step }: { locale: DeckLocale; step: number }) {
     {open && <dialog className={styles.dialog} ref={dialog} aria-label={copy.enlarge} onClose={() => setOpen(false)}>
       <header><b>{copy.count(step + 1)}</b><button type="button" onClick={() => dialog.current?.close()}>{copy.close}</button></header>
       <div className={styles.inspect} tabIndex={0} role="region" aria-label={copy.diagram}>
-        <ArchitectureDiagram step={step} labels={copy.badges} print />
+        <ArchitectureDiagram step={step} labels={copy.badges} classifierLabels={copy.classifierLabels} print />
       </div>
     </dialog>}
   </div>;
@@ -54,7 +54,7 @@ function DiagramDetail({ locale, step }: { locale: DeckLocale; step: number }) {
 
 export function ArchitectureStage({ locale, step, onNavigate, controls }: StageProps) {
   const copy = architectureCopy[locale], index = storyStart + step;
-  const diagram = <ArchitectureDiagram step={step} labels={copy.badges} print={!onNavigate} />;
+  const diagram = <ArchitectureDiagram step={step} labels={copy.badges} classifierLabels={copy.classifierLabels} print={!onNavigate} />;
   return <section className={styles.stage} data-architecture-step={step + 1}
     data-deck-slide={kinds[index]} data-layout="architecture" aria-label={copy.count(step + 1)}>
     <header className={styles.header}>

@@ -13,6 +13,7 @@ type ArchitectureCopy = {
   close: string;
   stages: readonly [Stage, Stage, Stage, Stage];
   badges: readonly [string, string, string];
+  classifierLabels: readonly [string, string, string];
 };
 
 export const architectureCopy: Record<DeckLocale, ArchitectureCopy> = {
@@ -26,10 +27,11 @@ export const architectureCopy: Record<DeckLocale, ArchitectureCopy> = {
     stages: [
       { label: "1 · Project workspace", title: "Ask in project chat", body: "A buyer signs in and asks which suppliers report delivery delays. The Next.js and React workspace sends the question to Neth’s Rust backend, which checks the session and starts the analysis." },
       { label: "2 · Agent gateway", title: "Find the source", body: "The Covenant gateway connects OpenClaw tools to Neth’s Rust market core. The core retrieves public records and keeps the publisher, date and link with each finding." },
-      { label: "3 · Evidence classifier", title: "Classify the signal", body: "For eligible reports, the core sends the dated excerpt to KEV. A Qwen base model with the Kev adapter scores cost pressure, supply constraints and other signals. Each score stays linked to its source." },
+      { label: "3 · Evidence classifier", title: "Classify the signal", body: "KEV scores a dated passage for signs of cost pressure or supply constraints. The analyst can open the original report to check the wording behind each score." },
       { label: "Summary", title: "Review the evidence", body: "The buyer opens the cited report in the workspace, checks what it says about delivery times and decides whether to request a quote. The purchasing decision stays with the buyer." },
     ],
     badges: ["Project question", "Dated sources", "Signal for review"],
+    classifierLabels: ["Evidence", "Dated excerpt", "Signal scores"],
   },
   es: {
     enlarge: "Ampliar diagrama", close: "Cerrar",
@@ -41,10 +43,11 @@ export const architectureCopy: Record<DeckLocale, ArchitectureCopy> = {
     stages: [
       { label: "1 · Espacio del proyecto", title: "Consultar en el chat", body: "Una compradora inicia sesión y pregunta qué proveedores comunican retrasos. La interfaz en Next.js y React envía la consulta al backend de Neth en Rust, que comprueba la sesión e inicia el análisis." },
       { label: "2 · Pasarela de agentes", title: "Localizar la fuente", body: "La pasarela Covenant conecta las herramientas de OpenClaw con el núcleo de análisis en Rust. El núcleo consulta documentos públicos y conserva el editor, la fecha y el enlace junto a cada hallazgo." },
-      { label: "3 · Clasificador", title: "Clasificar la señal", body: "Si el informe cumple los criterios, el núcleo envía el fragmento fechado a KEV. Un modelo Qwen con el adaptador Kev evalúa si el texto indica presión sobre los costes, limitaciones de suministro u otra señal. Cada puntuación conserva su fuente." },
+      { label: "3 · Clasificador", title: "Clasificar la señal", body: "KEV puntúa un fragmento fechado según los indicios de presión sobre los costes o de problemas de suministro. La analista puede abrir el informe original para comprobar qué dice el pasaje que sustenta cada puntuación." },
       { label: "Resumen", title: "Revisar las fuentes", body: "La compradora abre el informe citado en el proyecto, comprueba qué dice sobre los plazos de entrega y decide si solicita un presupuesto. La decisión de compra sigue en sus manos." },
     ],
     badges: ["Consulta del proyecto", "Fuentes fechadas", "Señal para revisión"],
+    classifierLabels: ["Fuente", "Fragmento fechado", "Puntuaciones"],
   },
   de: {
     enlarge: "Diagramm vergrößern", close: "Schließen",
@@ -56,10 +59,11 @@ export const architectureCopy: Record<DeckLocale, ArchitectureCopy> = {
     stages: [
       { label: "1 · Projektbereich", title: "Im Projektchat fragen", body: "Eine Einkäuferin meldet sich an und fragt, welche Lieferanten Verzögerungen melden. Die Oberfläche in Next.js und React sendet die Frage an das Rust-Backend von Neth. Es prüft die Sitzung und startet die Analyse." },
       { label: "2 · Agenten-Gateway", title: "Die Quelle finden", body: "Das Gateway Covenant verbindet die OpenClaw-Werkzeuge mit dem Analysekern in Rust. Dieser ruft öffentliche Berichte ab und hält für jeden Befund Herausgeber, Datum und Link fest." },
-      { label: "3 · Klassifikation", title: "Das Signal einordnen", body: "Bei geeigneten Berichten sendet der Kern den datierten Auszug an KEV. Ein Qwen-Modell mit Kev-Adapter bewertet, ob der Text auf Kostendruck, Lieferengpässe oder etwas anderes hinweist. Jede Bewertung verweist auf die Quelle." },
+      { label: "3 · Klassifikation", title: "Das Signal einordnen", body: "KEV bewertet, ob ein datierter Auszug auf Kostendruck oder Lieferengpässe hinweist. Die Analystin kann im Originalbericht nachlesen, welche Formulierung der jeweiligen Bewertung zugrunde liegt." },
       { label: "Überblick", title: "Die Belege prüfen", body: "Die Einkäuferin öffnet den zitierten Bericht im Projekt, prüft die Angaben zur Lieferzeit und entscheidet, ob sie ein Angebot anfordert. Die Kaufentscheidung liegt bei ihr." },
     ],
     badges: ["Projektfrage", "Datierte Quellen", "Signal zur Prüfung"],
+    classifierLabels: ["Quelle", "Datierter Auszug", "Signalbewertung"],
   },
   fr: {
     enlarge: "Agrandir le schéma", close: "Fermer",
@@ -71,10 +75,11 @@ export const architectureCopy: Record<DeckLocale, ArchitectureCopy> = {
     stages: [
       { label: "1 · Espace projet", title: "Interroger le chat du projet", body: "Une acheteuse se connecte et demande quels fournisseurs signalent des retards. L’interface en Next.js et React transmet la question au backend de Neth, écrit en Rust, qui vérifie la session et lance l’analyse." },
       { label: "2 · Passerelle d’agents", title: "Retrouver la source", body: "La passerelle Covenant relie les outils OpenClaw au moteur d’analyse de Neth, écrit en Rust. Le moteur consulte les publications et associe à chaque constat son éditeur, sa date et son lien." },
-      { label: "3 · Classification", title: "Qualifier le signal", body: "Pour les rapports admissibles, le moteur transmet l’extrait daté à KEV. Un modèle Qwen avec l’adaptateur Kev évalue si le texte signale une pression sur les coûts, des contraintes d’approvisionnement ou un autre phénomène. Chaque score renvoie à sa source." },
+      { label: "3 · Classification", title: "Qualifier le signal", body: "KEV évalue si un extrait daté fait état de pressions sur les coûts ou de difficultés d’approvisionnement. L’analyste peut ouvrir le rapport original et relire le passage qui justifie chaque score." },
       { label: "Synthèse", title: "Vérifier les éléments cités", body: "L’acheteuse ouvre le rapport cité dans le projet, vérifie les délais annoncés et décide de demander ou non un devis. La décision d’achat lui appartient." },
     ],
     badges: ["Question du projet", "Sources datées", "Signal à vérifier"],
+    classifierLabels: ["Source", "Extrait daté", "Scores par signal"],
   },
   it: {
     enlarge: "Ingrandisci diagramma", close: "Chiudi",
@@ -86,9 +91,10 @@ export const architectureCopy: Record<DeckLocale, ArchitectureCopy> = {
     stages: [
       { label: "1 · Spazio di progetto", title: "Chiedere nella chat", body: "Una responsabile acquisti accede e chiede quali fornitori segnalano ritardi. L’interfaccia in Next.js e React invia la domanda al backend di Neth, scritto in Rust, che verifica la sessione e avvia l’analisi." },
       { label: "2 · Gateway degli agenti", title: "Trovare la fonte", body: "Il gateway Covenant collega gli strumenti OpenClaw al motore di analisi di Neth, scritto in Rust. Il motore consulta i documenti pubblici e associa a ogni riscontro l’editore, la data e il link." },
-      { label: "3 · Classificatore", title: "Classificare il segnale", body: "Per i rapporti idonei, il motore invia l’estratto datato a KEV. Un modello Qwen con l’adattatore Kev valuta se il testo segnala pressioni sui costi, vincoli di fornitura o altro. Ogni punteggio rimanda alla fonte." },
+      { label: "3 · Classificatore", title: "Classificare il segnale", body: "KEV valuta se un estratto datato segnala pressioni sui costi o difficoltà di approvvigionamento. L’analista può aprire il rapporto originale e rileggere il passaggio che giustifica ogni punteggio." },
       { label: "Riepilogo", title: "Verificare le fonti", body: "La responsabile acquisti apre il rapporto citato nel progetto, verifica i tempi di consegna e decide se chiedere un preventivo. La decisione d’acquisto spetta a lei." },
     ],
     badges: ["Domanda del progetto", "Fonti datate", "Segnale da verificare"],
+    classifierLabels: ["Fonte", "Estratto datato", "Punteggi per segnale"],
   },
 };

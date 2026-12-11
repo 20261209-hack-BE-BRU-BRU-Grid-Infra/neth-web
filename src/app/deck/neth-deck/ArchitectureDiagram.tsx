@@ -38,28 +38,29 @@ function GatewayParts() {
   </>;
 }
 
-function DecisionParts() {
+function DecisionParts({ labels }: { labels: DiagramProps["classifierLabels"] }) {
   return <>
     <g transform="translate(74 67)" className={styles.schematic}>
       <path d="m-28-9 28-13 28 13L0 4ZM-28 1 0 14 28 1m-56 11L0 25l28-13" />
     </g>
-    <text className={styles.partTitle} x="74" y="118">Qwen3.5</text>
-    <text className={styles.detail} x="74" y="142">0.8B Base</text>
+    <text className={styles.partTitle} x="74" y="118">{labels[0]}</text>
+    <text className={styles.detail} x="74" y="142">{labels[1]}</text>
     <g transform="translate(251 69)" className={styles.schematic}>
       <path d="m-31-19 24 10V9l-24 10ZM31-19 7-9V9l24 10ZM-6 0H6" />
     </g>
-    <text className={styles.partTitle} x="251" y="118">Kev adapter</text>
-    <text className={styles.detail} x="251" y="142">kev-0.8b</text>
+    <text className={styles.partTitle} x="251" y="118">KEV</text>
+    <text className={styles.detail} x="251" y="142">{labels[2]}</text>
   </>;
 }
 
 type DiagramProps = {
   step: number;
   labels: readonly [string, string, string];
+  classifierLabels: readonly [string, string, string];
   print?: boolean;
 };
 
-export function ArchitectureDiagram({ step, labels, print = false }: DiagramProps) {
+export function ArchitectureDiagram({ step, labels, classifierLabels, print = false }: DiagramProps) {
   const svg = useRef<SVGSVGElement>(null);
   const previous = useRef(step);
 
@@ -111,7 +112,7 @@ export function ArchitectureDiagram({ step, labels, print = false }: DiagramProp
               <rect className={styles.part} width="148" height="188" rx="4" />
               <text className={styles.plus} x="162" y="102">+</text>
               <rect className={styles.part} x="176" width="148" height="188" rx="4" />
-              {index === 1 ? <GatewayParts /> : <DecisionParts />}
+              {index === 1 ? <GatewayParts /> : <DecisionParts labels={classifierLabels} />}
             </g>
           </>}
         </g>)}
