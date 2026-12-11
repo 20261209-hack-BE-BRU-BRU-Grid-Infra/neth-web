@@ -11,7 +11,7 @@ import { mapCopy } from "./copy";
 import { MarketDetails } from "./MarketDetails";
 import { MapPlot } from "./MapPlot";
 import { countriesToFetch, countryClients, countrySignals } from "./mapModel";
-import { useSelectedMarketCountry, useSetMarketCountry } from "./selectedCountry";
+import { resolveMarketCountry, useSelectedMarketCountry, useSetMarketCountry } from "./selectedCountry";
 import { useMapFeeds } from "./useMapFeeds";
 import { countryAtLocation, loadWorldGeography, type WorldCountry } from "./world-geography";
 import styles from "./Map.module.css";
@@ -23,8 +23,10 @@ function Atlas({ initialCountry = "EU", compact, onCountryChange }: MapProps) {
   const { locale } = usePreferences();
   const c = mapCopy[locale];
   const id = useId();
-  const [selected, setSelected] = useState(initialCountry);
-  const [focused, setFocused] = useState(Boolean(compact && initialCountry !== "EU"));
+  const [view, setView] = useState(() => ({ country: initialCountry, focused: Boolean(compact && initialCountry !== "EU") }));
+  const usesRoomHistory = Boolean(compact && onCountryChange);
+  const selected = usesRoomHistory ? initialCountry : view.country;
+  const focused = selected === view.country ? view.focused : selected !== "EU";
   const [all, setAll] = useState(false);
   const [countries, setCountries] = useState<WorldCountry[]>([]);
   const [mapError, setMapError] = useState(false);
@@ -59,10 +61,9 @@ function Atlas({ initialCountry = "EU", compact, onCountryChange }: MapProps) {
       lastInitialCountry.current = initialCountry;
       locationRequest.current++;
       setLocation(undefined);
-      setSelected(initialCountry);
-      setFocused(Boolean(compact && initialCountry !== "EU"));
+      if (!usesRoomHistory) setView({ country: initialCountry, focused: Boolean(compact && initialCountry !== "EU") });
     }
-  }, [compact, initialCountry]);
+  }, [compact, initialCountry, usesRoomHistory]);
 
   useEffect(() => {
     if (compact && (isMarket(selected) || countries.some(row => row.code === selected))) setRoomCountry?.(selected);
@@ -71,8 +72,7 @@ function Atlas({ initialCountry = "EU", compact, onCountryChange }: MapProps) {
   function select(code: string) {
     locationRequest.current++;
     setLocation(undefined);
-    setSelected(code);
-    setFocused(code !== "EU");
+    setView({ country: code, focused: code !== "EU" });
     if (compact && (isMarket(code) || countries.some(row => row.code === code))) setRoomCountry?.(code);
     onCountryChange?.(code);
   }
@@ -107,7 +107,7 @@ function Atlas({ initialCountry = "EU", compact, onCountryChange }: MapProps) {
         <div className={styles.plotHeader}><span><i className={styles.legendSignal}/>{c.signal}</span>
           <span><i className={styles.legendClient}/>{c.footprint}</span>
           <button type="button" className={styles.world} disabled={!focused} onClick={() => {
-            locationRequest.current++; setLocation(undefined); setFocused(false);
+            locationRequest.current++; setLocation(undefined); setView({ country: selected, focused: false });
           }}>{c.world}<Icon name="globe" size={14}/></button></div>
         {countries.length ? <MapPlot countries={countries} clients={clientCountries} locale={locale} pins={pins}
             selected={selected} focused={focused} select={select} />
@@ -131,8 +131,7 @@ export function MarketMap({ initialCountry, compact, onCountryChange }: MapProps
   const { snapshot, customer, project, error, refresh } = useWorkspaceScope();
   const { locale } = usePreferences();
   const roomCountry = useSelectedMarketCountry();
-  const code = [initialCountry, compact ? roomCountry : undefined, project?.body.country, customer?.country]
-    .find((value): value is string => typeof value === "string" && /^[A-Z]{2}$/i.test(value))?.toUpperCase() ?? "EU";
+  const code = resolveMarketCountry(initialCountry, compact ? roomCountry : undefined, project?.body.country, customer?.country);
   if (!snapshot || !customer) return <section className={styles.section} aria-label={mapCopy[locale].title}>
     <p role={error ? "alert" : "status"}>{error ? COPY[locale].unavailable : COPY[locale].loading}</p>
     {error && <Button variant="secondary" onClick={() => void refresh()}>{COPY[locale].retry}</Button>}

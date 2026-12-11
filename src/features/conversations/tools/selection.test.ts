@@ -6,6 +6,17 @@ import { eventPanel, panelHref, selectedPanel } from "./selection";
 const brief = "f04817a5-edd3-42a0-a925-7656011fa901";
 const room = "ca23eafa-ce75-49ba-be57-4fb88c16e95f";
 
+test("a map history entry preserves its original country when another country or tool follows", () => {
+  const origin = new URL("https://workspace.invalid/workspace/chat/" + room + "?customer=c&project=p");
+  const original = new URL(panelHref(origin, {tool:"map"}, room, "BE"), origin);
+  const germany = new URL(panelHref(original, {tool:"map", country:"DE"}, room, "BE"), origin);
+  const tasks = new URL(panelHref(germany, {tool:"tasks"}, room, "DE"), origin);
+  assert.deepEqual([original, germany, tasks, germany, original].map(url => selectedPanel(url.searchParams)), [
+    {tool:"map", country:"BE"}, {tool:"map", country:"DE"}, {tool:"tasks"},
+    {tool:"map", country:"DE"}, {tool:"map", country:"BE"},
+  ]);
+});
+
 test("tool links round-trip one selection and retain the current project, customer and room", () => {
   const here = new URL("https://workspace.invalid/workspace/chat?project=p&customer=c&tool=map&country=BE#old");
   const saved = new URL(panelHref(here, {tool:"brief",artifact:brief}, room), here);

@@ -1,8 +1,9 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useCallback, useEffect, useId, useRef } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { Icon, type IconName } from "neth-web-ui-components";
+import { resolveMarketCountry, useSelectedMarketCountry } from "@/features/market-map/selectedCountry";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
 import { ToolPanel } from "./ToolPanel";
@@ -14,15 +15,31 @@ const modes = [
   ["artifacts", "folder"], ["canvas", "grid"], ["map", "globe"], ["agents", "network"], ["tasks", "clipboard"],
 ] as const satisfies readonly (readonly [RoomTool, IconName])[];
 
+const historyChanged = "neth:room-history";
+const browserSearch = () => window.location.search.slice(1);
+function subscribeToHistory(change: () => void) {
+  window.addEventListener("popstate", change);
+  window.addEventListener(historyChanged, change);
+  return () => {
+    window.removeEventListener("popstate", change);
+    window.removeEventListener(historyChanged, change);
+  };
+}
+
 export function ChatWorkbench({ chatId, children }: { chatId: string; children: ReactNode }) {
   const { locale } = usePreferences();
-  const { documents, refresh } = useWorkspaceScope();
+  const { documents, refresh, project, customer } = useWorkspaceScope();
+  const roomCountry = useSelectedMarketCountry();
+  const defaultCountry = resolveMarketCountry(roomCountry, project?.body.country, customer?.country);
   const query = useSearchParams();
   const t = toolsCopy[locale];
-  const selected = selectedPanel(query);
+  // A browser Back/Forward traversal may restore a query before the framework router rerenders.
+  const search = useSyncExternalStore(subscribeToHistory, browserSearch, () => query.toString());
+  const params = new URLSearchParams(search);
+  const selected = selectedPanel(params);
   const group = selected.tool === "brief" || selected.tool === "presentation" ? "artifacts" : selected.tool;
   const expanded = selected.tool !== "closed";
-  const explicitTool = expanded && query.has("tool");
+  const explicitTool = expanded && params.has("tool");
   const panelId = useId();
   const pane = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -30,9 +47,20 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
   const focusAfter = useRef<"open" | "close" | null>(null);
   const open = useCallback((next: PanelSelection) => {
     const url = new URL(window.location.href);
-    const href = panelHref(url, next, chatId);
-    if (href !== url.pathname + url.search + url.hash) window.history.pushState(null, "", href);
-  }, [chatId]);
+    const href = panelHref(url, next, chatId, defaultCountry);
+    if (href === url.pathname + url.search + url.hash) return;
+    window.history.pushState(null, "", href);
+    window.dispatchEvent(new Event(historyChanged));
+  }, [chatId, defaultCountry]);
+  useEffect(() => {
+    if (selected.tool !== "map" || selected.country) return;
+    const url = new URL(window.location.href);
+    if (url.search.slice(1) !== search) return;
+    // Give pasted bare map links the same restorable country as an in-app map selection.
+    const href = panelHref(url, { tool: "map" }, chatId, defaultCountry);
+    window.history.replaceState(null, "", href);
+    window.dispatchEvent(new Event(historyChanged));
+  }, [chatId, defaultCountry, search, selected.country, selected.tool]);
   useEffect(() => {
     function result(event: Event) {
       if (!(event instanceof CustomEvent)) return;

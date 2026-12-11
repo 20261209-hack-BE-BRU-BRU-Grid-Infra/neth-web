@@ -13,6 +13,10 @@ export function MarketCountryProvider({ children }: { children: ReactNode }) {
   </SelectCountry.Provider>;
 }
 
+export function resolveMarketCountry(...values: unknown[]): string {
+  return values.find((value): value is string => typeof value === "string" && /^[A-Z]{2}$/i.test(value))?.toUpperCase() ?? "EU";
+}
+
 export function useSelectedMarketCountry() {
   return useContext(Country);
 }

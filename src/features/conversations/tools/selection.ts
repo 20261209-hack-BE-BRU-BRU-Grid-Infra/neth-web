@@ -44,11 +44,11 @@ export function eventPanel(detail: unknown, chatId: string): PanelSelection | nu
   return result;
 }
 
-export function panelHref(url: URL, next: PanelSelection, chatId: string) {
+export function panelHref(url: URL, next: PanelSelection, chatId: string, defaultCountry?: string) {
   const query = new URLSearchParams(url.search);
   query.set("tool", next.tool);
   for (const key of ["artifact", "country", "agent", "sourceBrief"] as const) {
-    const value = next[key];
+    const value = next[key] ?? (key === "country" && next.tool === "map" ? defaultCountry : undefined);
     if (value) query.set(key, value);
     else query.delete(key);
   }
