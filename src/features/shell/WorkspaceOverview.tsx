@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon } from "neth-web-ui-components";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
+import { MarketMap } from "@/features/market-map/MarketMap";
 import { Market } from "@/features/market/Market";
 import { COPY } from "./copy";
 import { navigation } from "./workspaceNav";
@@ -28,6 +29,7 @@ export function WorkspaceOverview() {
         </div>
       </div>
     </div>
+    <MarketMap/>
     <Market/>
   </>;
 }

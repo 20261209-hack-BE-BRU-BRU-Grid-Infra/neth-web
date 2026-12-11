@@ -30,8 +30,9 @@ const nextConfig: NextConfig = {
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
           { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
-          // Microphone input serves chat. Fullscreen serves the deck and its video player.
-          { key: "Permissions-Policy", value: 'camera=(), geolocation=(), accelerometer=(), gyroscope=(), magnetometer=(), payment=(), usb=(), browsing-topics=(), microphone=(self), fullscreen=(self "https://player.vimeo.com")' },
+          // Workspace navigation is client-side. The atlas requests a coarse country only on user action.
+          // Geolocation and the chat microphone are same-origin; fullscreen also serves the deck's video player.
+          { key: "Permissions-Policy", value: 'camera=(), geolocation=(self), accelerometer=(), gyroscope=(), magnetometer=(), payment=(), usb=(), browsing-topics=(), microphone=(self), fullscreen=(self "https://player.vimeo.com")' },
         ],
       },
       {
