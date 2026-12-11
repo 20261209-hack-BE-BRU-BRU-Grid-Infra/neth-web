@@ -74,7 +74,7 @@ function sourceDates(row: Record<string, unknown>, url: string) {
   return { observedAt, publishedAt, referencePeriod, sourceDate };
 }
 
-function readSources(value: unknown): BriefSource[] | null {
+export function readSources(value: unknown): BriefSource[] | null {
   if (!Array.isArray(value)) return null;
   const sources: BriefSource[] = [];
   for (const row of value) {
@@ -118,7 +118,7 @@ function sourceKey(source: BriefSource): string {
     source.observedAt, source.publishedAt, source.referencePeriod, source.sourceDate]);
 }
 
-function distinctSources(sources: BriefSource[], alreadyCited: BriefSource[] = []): BriefSource[] {
+export function distinctSources(sources: BriefSource[], alreadyCited: BriefSource[] = []): BriefSource[] {
   const seen = new Set(alreadyCited.map(sourceKey));
   return sources.filter(source => {
     const key = sourceKey(source);
