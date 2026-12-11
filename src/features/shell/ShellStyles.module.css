@@ -1,12 +1,12 @@
 .header,.page,.workspace { width: min(100%, var(--max)); margin-inline: auto; padding-inline: var(--gutter); }
-.header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1.1rem; }
+.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1.1rem; }
 .skip { position: absolute; inset-inline-start: -100vw; }
 .skip:focus { position: fixed; z-index: 10; inset: 1rem auto auto 1rem; background: var(--panel); padding: .5rem; }
 .brand,.headerActions,.deckLink,.actions,.primary,.secondary,.textLink,.kicker,.caption,.workspaceNav,.workspaceNav a { display: flex; align-items: center; }
 .brand,.deckLink,.textLink,.workspaceNav a { text-decoration: none; }
 .brand { gap: .55rem; letter-spacing: -.065em; font-size: 1.8rem; font-weight: 670; line-height: 1; }
 .logo { display: grid; place-items: center; width: 2.1rem; aspect-ratio: 1; color: var(--photo-button-ink); background: var(--photo-accent); border-radius: 50%; font-size: 1.23rem; font-weight: 750; font-style: italic; }
-.headerActions { gap: .4rem; }
+.headerActions { max-inline-size: 100%; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; margin-inline-start: auto; }
 .deckLink,.language,.iconButton { color: var(--ink); background: var(--panel); border: .065rem solid var(--line); border-radius: 4rem; min-height: var(--control); }
 .deckLink,.language { padding: .5rem .75rem; font-size: .84rem; font-weight: 550; }
 .deckLink { gap: .25rem; }
