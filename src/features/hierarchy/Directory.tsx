@@ -8,9 +8,10 @@ import { marketName } from "@/features/geography/markets";
 import { isMarket } from "@/features/geography/model";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
-import type { WorkspaceCommandResult, WorkspaceCustomer } from "@/features/scope/types";
+import type { WorkspaceCommandResult, WorkspaceCustomer, WorkspaceItem } from "@/features/scope/types";
 import { HIERARCHY_COPY } from "./copy";
 import { EntryForm, ScopeStatus } from "./EntryForm";
+import { ProjectCreated } from "./ProjectCreated";
 import s from "./HierarchyStyles.module.css";
 
 type DirectoryMode = "customers" | "projects";
@@ -24,6 +25,7 @@ function DirectoryBody({ mode, customer }: { mode: DirectoryMode; customer: Work
   const createLabel = organizations ? c.createCustomer : c.createProject;
   const [filter, setFilter] = useState("");
   const [form, setForm] = useState<{ id?: string } | null>(null);
+  const [newProject, setNewProject] = useState<WorkspaceItem | null>(null);
   const editItem = form?.id ? projects.find(item => item.id === form.id) : undefined;
   const matches = (value: string) => value.toLocaleLowerCase(locale).includes(filter.trim().toLocaleLowerCase(locale));
   const visibleCustomers = customers.filter(entry => matches(entry.name));
@@ -36,7 +38,7 @@ function DirectoryBody({ mode, customer }: { mode: DirectoryMode; customer: Work
     setForm(null);
     if (editing) return;
     if (result.customer) router.push(href("/workspace/projects", { customer: result.customer.id, project: null }));
-    else if (result.item) router.push(href("/workspace/folders", { project: result.item.id }));
+    else if (result.item?.kind === "project") setNewProject(result.item);
   }
 
   return <>
@@ -47,9 +49,10 @@ function DirectoryBody({ mode, customer }: { mode: DirectoryMode; customer: Work
         <p className={s.intro}>{organizations ? c.customersHint : c.projectsHint}</p>
       </div>
       <div className={s.actions}>
-        {(!form || form.id) && <button type="button" className={s.button} onClick={() => setForm({})}>
+        <button type="button" className={s.button} aria-haspopup="dialog"
+          onClick={event => { event.currentTarget.focus(); setForm({}); }}>
           <Icon name="plus" size={18}/>{createLabel}
-        </button>}
+        </button>
         <Link className={s.secondary} href={href("/workspace/members")}><Icon name="user" size={17}/>{c.members}</Link>
       </div>
     </header>
@@ -58,6 +61,7 @@ function DirectoryBody({ mode, customer }: { mode: DirectoryMode; customer: Work
       kind={organizations ? "customer" : "project"} customer={customer} item={editItem}
       onCancel={() => setForm(null)} onSaved={created}/>}
     {form?.id && !editItem && <p className={s.notice} role="status">{c.errorMissing}</p>}
+    {newProject && <ProjectCreated project={newProject} onClose={() => setNewProject(null)}/>}
 
     <section className={s.section} aria-label={c[mode]}>
       <div className={s.sectionHead}>
@@ -100,7 +104,8 @@ function DirectoryBody({ mode, customer }: { mode: DirectoryMode; customer: Work
               </div>
               <div className={s.rowActions}>
                 <Link className={s.secondary} href={target}>{c.openProject}<Icon name="arrow-right" size={16}/></Link>
-                <button className={s.secondary} type="button" onClick={() => setForm({ id: entry.id })}>
+                <button className={s.secondary} type="button" aria-haspopup="dialog" aria-label={c.manage + " · " + entry.title}
+                  onClick={event => { event.currentTarget.focus(); setForm({ id: entry.id }); }}>
                   <Icon name="settings" size={16}/>{c.manage}
                 </button>
               </div>

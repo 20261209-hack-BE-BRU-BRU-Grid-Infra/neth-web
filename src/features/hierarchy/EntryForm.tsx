@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Select } from "neth-web-ui-components";
 import { marketName } from "@/features/geography/markets";
 import { isMarket, MARKETS } from "@/features/geography/model";
 import { usePreferences } from "@/features/preferences/Preferences";
@@ -9,6 +10,8 @@ import { validWorkspaceTitle } from "@/features/scope/selection";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
 import type { WorkspaceCommandResult, WorkspaceCustomer, WorkspaceItem } from "@/features/scope/types";
 import { HIERARCHY_COPY, type HierarchyCopy } from "./copy";
+import { EntryDialog } from "./EntryDialog";
+import d from "./EntryDialogStyles.module.css";
 import s from "./HierarchyStyles.module.css";
 
 const labels = {
@@ -128,19 +131,22 @@ export function EntryForm({ kind, customer, parentId, item, onCancel, onSaved }:
   }
 
   const [actionLabel, hint] = labels[kind];
-  return <form className={s.form} onSubmit={save}>
-    <h2 className={s.formTitle}>{item ? (kind === "project" ? c.manage : c.rename) + " · " + base?.title : c[actionLabel]}</h2>
-    <div className={s.fieldRow}>
-      <label className={s.field}>{c.name}
-        <input name="name" autoFocus required value={name} onChange={event => setName(event.target.value)}
+  const modal = kind === "customer" || kind === "project";
+  const heading = item ? (kind === "project" ? c.manage : c.rename) + " · " + base?.title : c[actionLabel];
+  const nameLabel = kind === "project" ? c.projectName : c.name;
+  const form = <form className={modal ? d.form : s.form} onSubmit={save} aria-busy={busy}>
+    {!modal && <h2 className={s.formTitle}>{heading}</h2>}
+    <div className={modal ? d.fields : s.fieldRow}>
+      <label className={modal ? d.field : s.field}>{nameLabel}
+        <input name="name" autoFocus={!modal} data-entry-focus="" required value={name} onChange={event => setName(event.target.value)}
           maxLength={240} placeholder={c[hint]} disabled={busy}/>
       </label>
-      {(kind === "customer" || kind === "project") && <label className={s.field}>{c.country}
-        <select value={country} onChange={event => setCountry(event.target.value)} disabled={busy}>
-          {kind === "project" && <option value="">{c.customerCountry} · {marketName(customer.country, locale)}</option>}
-          {MARKETS.map(code => <option key={code} value={code}>{marketName(code, locale)}</option>)}
-        </select>
-      </label>}
+      {modal && <Select label={c.country} caption={c.country} icon="globe" className={d.market}
+        value={country} onChange={setCountry} disabled={busy}
+        options={[
+          ...(kind === "project" ? [{ value: "", label: c.customerCountry + " · " + marketName(customer.country, locale) }] : []),
+          ...MARKETS.map(code => ({ value: code, label: marketName(code, locale) })),
+        ]}/>}
     </div>
     {error && <p role="alert" className={s.error}>{error}</p>}
     {conflict && newer && <div className={s.notice}>
@@ -148,13 +154,18 @@ export function EntryForm({ kind, customer, parentId, item, onCancel, onSaved }:
       <p><bdi>{newer.title}</bdi>{kind === "project" && " · " + marketName(
         isMarket(newer.body.country) ? newer.body.country : customer.country, locale)}</p>
     </div>}
-    <div className={s.formActions}>
-      <button type="submit" className={s.button} disabled={busy || conflict || !name.trim()}>{item ? c.save : c[actionLabel]}</button>
-      {conflict && (newer ? <>
+    {conflict && <div className={modal ? d.conflictActions : s.formActions}>{newer ? <>
         <button type="button" className={s.secondary} onClick={() => resolveConflict(true)}>{c.keepEdits}</button>
         <button type="button" className={s.secondary} onClick={() => resolveConflict(false)}>{c.useLatest}</button>
-      </> : <button type="button" className={s.secondary} onClick={() => void refresh()}>{c.retry}</button>)}
-      <button type="button" className={s.secondary} disabled={busy} onClick={onCancel}>{c.cancel}</button>
+      </> : <button type="button" className={s.secondary} onClick={() => void refresh()}>{c.retry}</button>}</div>}
+    <div className={modal ? d.actions : s.formActions}>
+      {modal && <button type="button" disabled={busy} onClick={onCancel}>{c.cancel}</button>}
+      <button type="submit" className={modal ? undefined : s.button} disabled={busy || conflict || !validWorkspaceTitle(name)}>
+        {item ? c.save : modal ? c.create : c[actionLabel]}
+      </button>
+      {!modal && <button type="button" className={s.secondary} disabled={busy} onClick={onCancel}>{c.cancel}</button>}
     </div>
   </form>;
+  return modal ? <EntryDialog icon={kind === "project" ? "project" : "members"} title={heading} busy={busy}
+    onDismiss={onCancel}>{form}</EntryDialog> : form;
 }
