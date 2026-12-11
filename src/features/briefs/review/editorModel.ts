@@ -1,5 +1,5 @@
 import type { WorkspaceItem } from "@/features/scope/types";
-import { readPresentationSlides } from "../evidence";
+import { readBriefEvidence, readPresentationSlides } from "../evidence";
 
 export type EditorialFields = { title: string; text: string };
 export type EditorialTarget = {
@@ -30,9 +30,10 @@ function signature(author: unknown, updated: unknown) {
 export function editorialTarget(item: WorkspaceItem, index: number): EditorialTarget | undefined {
   const { body } = item;
   if (item.kind === "brief" && typeof body.text === "string") {
+    const original = readBriefEvidence(body)?.generated?.text ?? body.text;
     return {
-      fields: { title: "", text: typeof body.editorial_text === "string" ? body.editorial_text : body.text },
-      original: { title: "", text: body.text },
+      fields: { title: "", text: typeof body.editorial_text === "string" ? body.editorial_text : original },
+      original: { title: "", text: original },
       ...signature(body.editorial_by, body.editorial_at),
     };
   }

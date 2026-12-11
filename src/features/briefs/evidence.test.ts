@@ -32,6 +32,83 @@ const brief = {
   sources: [],
 };
 
+const copper = {
+  ...reference, label: "Germany · copper", country: "DE", geo: "DE",
+  url: reference.url.replace("EU27_2020", "DE"),
+};
+const observation = { type: "observation", title: "Copper index", body: "October observation", sources: [copper] };
+const latest = { date: "2026-10-01", value: 138 };
+const monthly = {
+  country: "DE", material: "cable", unit: "Index (2021 = 100)", status: "available",
+  source_metadata: { country: "DE", geo: "DE", url: copper.url },
+  history: [{ date: "2025-10-01", value: 120 }, latest],
+};
+
+test("generated findings use the archived receipts and chart only the first matching observation", () => {
+  const sections = [evidenceGap, { ...observation, type: "recommendation" }, observation, { ...observation, title: "Comparison" }];
+  const generated = { title: "Copper buyer briefing", text: "Review the yearly change.", sections };
+  const parsed = readBriefEvidence({ ...brief, cards: [observation], generated, data: monthly });
+  assert.ok(parsed?.generated);
+  assert.equal(parsed.text, brief.text);
+  assert.equal(parsed.cards[0].body, observation.body);
+  assert.equal(parsed.generated.title, generated.title);
+  assert.equal(parsed.generated.text, generated.text);
+  assert.deepEqual(parsed.generated.sections[0].sources, []);
+  assert.deepEqual(parsed.generated.sections[2].sources, parsed.cards[0].sources);
+  const history = { country: "DE", sector: "copper", latest: "2026-10", rows: [
+    { month: "2025-10", value: 120 }, { month: "2026-10", value: 138 },
+  ] };
+  assert.deepEqual(parsed.cards[0].history, history);
+  const slideHistory = [undefined, undefined, history, undefined];
+  assert.deepEqual(parsed.generated.sections.map(section => section.history), slideHistory);
+  const deck = readPresentationSlides({ slides: sections, data: monthly,
+    slide_overrides: { "2": { title: "Edited heading", body: "Edited interpretation" } } });
+  assert.deepEqual(deck.map(slide => slide.history), slideHistory);
+  assert.equal(deck[2].title, "Edited heading");
+});
+
+test("a malformed or ungrounded generated section leaves the original brief usable", () => {
+  for (const invalid of [
+    { ...observation, sources: [report] }, { ...observation, sources: [] },
+    { ...observation, type: "discussion" }, { ...observation, body: " " },
+  ]) {
+    const generated = { title: "Draft", text: "Model summary", sections: [observation, invalid] };
+    const parsed = readBriefEvidence({ ...brief, cards: [observation], generated });
+    assert.ok(parsed);
+    assert.equal(parsed.generated, undefined);
+    assert.equal(parsed.text, brief.text);
+    assert.equal(parsed.cards[0].sources[0].url, copper.url);
+  }
+});
+
+test("monthly history requires a complete matching country, publisher, period, series and unit", () => {
+  for (const invalid of [
+    { source_metadata: undefined }, { source_metadata: { ...monthly.source_metadata, geo: "ES" } },
+    { country: undefined }, { material: "line" }, { unit: "EUR/MWh" }, { history: undefined },
+    { history: [...monthly.history, { ...latest, value: 139 }] }, { analysis: { latest: { ...latest, value: 137 } } },
+  ]) {
+    const [slide] = readPresentationSlides({ slides: [observation], data: { ...monthly, ...invalid } });
+    assert.equal(slide.history, undefined);
+  }
+  for (const invalid of [
+    { geo: undefined }, { country: "ES" }, { publisher: "Elia" }, { period: "PT15M" },
+    { date: "2026-09-01" }, { date: "2026-09-01", observed_at: "2026-09-01" },
+    { url: copper.url + "&geo=DE" },
+  ]) {
+    const source = { ...copper, ...invalid };
+    const data = { ...monthly, source_metadata: { ...monthly.source_metadata, url: source.url } };
+    const [slide] = readPresentationSlides({ data, slides: [{ ...observation, sources: [source] }] });
+    assert.equal(slide.history, undefined);
+  }
+});
+
+test("legacy unscoped Eurostat observations keep EU aggregate history", () => {
+  const { country, source_metadata, ...legacy } = monthly;
+  const [slide] = readPresentationSlides({ data: legacy, slides: [{ ...observation, sources: [reference] }] });
+  assert.equal(slide.history?.country, "EU");
+  assert.equal(slide.history?.rows.length, 2);
+});
+
 test("an evidence gap survives archiving without inheriting unrelated citations", () => {
   const parsed = readBriefEvidence({ ...brief, sources: [report] });
   assert.ok(parsed);

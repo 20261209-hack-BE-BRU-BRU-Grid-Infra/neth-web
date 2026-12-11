@@ -1,3 +1,5 @@
+import { attachStoredHistory, type StoredHistory } from "./storedHistory";
+
 export type BriefSource = {
   title: string;
   url: string;
@@ -14,6 +16,7 @@ export type BriefSlide = {
   title: string;
   body: string;
   sources: BriefSource[];
+  history?: StoredHistory;
   kind: "summary" | "observation" | "forecast" | "recommendation" | "sources" | "evidence_gap";
 };
 
@@ -23,6 +26,7 @@ export type BriefEvidence = {
   sources: BriefSource[];
   requiresReview: boolean;
   answerId: string;
+  generated?: { title: string; text: string; sections: BriefSlide[] };
 };
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -99,17 +103,27 @@ function kind(type: unknown): BriefSlide["kind"] {
   }
 }
 
-function readSlides(value: unknown): BriefSlide[] | null {
+function receiptKey(value: Record<string, unknown>) {
+  // Archived publisher receipts contain scalar fields. JSON field order can differ after storage.
+  return JSON.stringify(Object.entries(value).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+}
+
+function readSlides(value: unknown, data: unknown, allowedReceipts?: Set<string>): BriefSlide[] | null {
   if (!Array.isArray(value)) return null;
+  if (allowedReceipts && (value.length === 0 || value.length > 12)) return null;
   const slides: BriefSlide[] = [];
   for (const row of value) {
     if (!record(row) || typeof row.body !== "string") return null;
     const title = nonempty(row.title);
     const sources = readSources(row.sources);
     if (!title || !sources) return null;
+    if (allowedReceipts && (!nonempty(row.body)
+      || (row.type !== "observation" && row.type !== "recommendation" && row.type !== "evidence_gap")
+      || (sources.length === 0 && row.type !== "evidence_gap")
+      || !Array.isArray(row.sources) || !row.sources.every(source => record(source) && allowedReceipts.has(receiptKey(source))))) return null;
     slides.push({ title, body: row.body, kind: kind(row.type), sources });
   }
-  return slides;
+  return attachStoredHistory(data, value, slides);
 }
 
 function sourceKey(source: BriefSource): string {
@@ -132,16 +146,26 @@ export function readBriefEvidence(content: unknown): BriefEvidence | null {
   if (!record(content) || typeof content.requires_review !== "boolean") return null;
   const answerId = nonempty(content.answer_id);
   const text = nonempty(content.text);
-  const cards = readSlides(content.cards);
+  const cards = readSlides(content.cards, content.data);
   const sources = readSources(content.sources === undefined ? [] : content.sources);
   if (!answerId || !text || !cards || !sources) return null;
   const inventory = distinctSources([...sources, ...cards.flatMap(card => card.sources)]);
-  return { answerId, text, cards, sources: inventory, requiresReview: content.requires_review };
+  const result: BriefEvidence = { answerId, text, cards, sources: inventory, requiresReview: content.requires_review };
+  if (record(content.generated)) {
+    const title = nonempty(content.generated.title);
+    const narrative = nonempty(content.generated.text);
+    const originalSources = Array.isArray(content.sources) ? content.sources : [];
+    const cardSources = Array.isArray(content.cards) ? content.cards.flatMap(card => card.sources) : [];
+    const receipts = new Set([...originalSources, ...cardSources].map(receiptKey));
+    const sections = readSlides(content.generated.sections, content.data, receipts);
+    if (title && narrative && sections) result.generated = { title, text: narrative, sections };
+  }
+  return result;
 }
 
 export function readPresentationSlides(content: unknown): BriefSlide[] {
   if (!record(content)) return [];
-  const slides = readSlides(content.slides) ?? [];
+  const slides = readSlides(content.slides, content.data) ?? [];
   const overrides = content.slide_overrides;
   if (!record(overrides)) return slides;
   return slides.map((slide, index) => {

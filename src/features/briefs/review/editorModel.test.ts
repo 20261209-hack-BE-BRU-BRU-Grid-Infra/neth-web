@@ -43,6 +43,20 @@ test("edited briefs retain original text and attribution across unrelated docume
   assert.equal(editorialTarget({ ...brief, body: { text: "Original answer" } }, 0)?.author, undefined);
 });
 
+test("brief editors start from generated wording and preserve it beneath a reviewer edit", () => {
+  const generated = { title: "Purchasing brief", text: "Confirm the supplier quotation.", sections: [
+    { type: "evidence_gap", title: "Lead time", body: "The supplier has not confirmed a delivery date.", sources: [] },
+  ] };
+  const body = { text: "Original chat answer", answer_id: "brief-answer", requires_review: true, cards: [], generated };
+  const brief = { ...item, kind: "brief" as const, title: "Renamed by reviewer", body };
+  const baseline = { title: "", text: generated.text };
+  assert.deepEqual(editorialTarget(brief, 0)?.fields, baseline);
+  const edited = { ...body, editorial_text: "Request a dated quotation.", editorial_by: author, editorial_at: 51 };
+  assert.deepEqual(editorialTarget({ ...brief, body: edited }, 0), {
+    original: baseline, fields: { title: "", text: edited.editorial_text }, author, updated: 51,
+  });
+});
+
 test("rebasing a conflicted draft retains only explicitly edited fields", () => {
   const base = { title: "Original", text: "Old" };
   const theirs = { title: "Their title", text: "Their wording" };
