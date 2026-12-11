@@ -1,4 +1,4 @@
-import { Button, Icon, Panel, StatusBadge } from "neth-web-ui-components";
+import { Button, Icon, Panel, Select, StatusBadge } from "neth-web-ui-components";
 import { useState } from "react";
 import { marketCopy } from "./copy";
 import { type Decision, REASONS, type Review, type ReviewReason, reviewReason } from "./dashboard";
@@ -24,12 +24,9 @@ function ReviewCard({ review, locale, busy, decide }: Pick<Props, "locale" | "bu
     <StatusBadge tone={review.decision === "approve" ? "positive" : "neutral"}>{label}{review.reason && ` · ${reasons[review.reason]}`}</StatusBadge>
     <p>{review.text}</p>
     {review.decision === "pending" && <div className={styles.actions}>
-      <label className={styles.selectLabel}>{reasons.prompt}
-        <select value={reason ?? ""} onChange={event => setReason(reviewReason(event.target.value))} disabled={!!busy}>
-          <option value="">{reasons.none}</option>
-          {REASONS.map(code => <option key={code} value={code}>{reasons[code]}</option>)}
-        </select>
-      </label>
+      <Select label={reasons.prompt} caption={reasons.prompt} value={reason ?? ""}
+        options={[{value: "", label: reasons.none}, ...REASONS.map(code => ({value: code, label: reasons[code]}))]}
+        onChange={value => setReason(reviewReason(value))} disabled={!!busy}/>
       <Button variant="secondary" disabled={!!busy} title={c.approveHelp}
         onClick={() => void decide(review.request_id, "approve")}>{c.approve}</Button>
       <Button variant="ghost" disabled={!!busy} title={c.rejectHelp}

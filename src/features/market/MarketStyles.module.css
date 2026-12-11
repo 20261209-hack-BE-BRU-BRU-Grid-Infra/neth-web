@@ -1,25 +1,19 @@
 .dashboard, .columns, .aside, .metrics { display: grid; gap: var(--neth-gap-md); min-width: 0; }
 .dashboard { grid-template-columns: minmax(0, 1fr); align-content: start; }
-.toolbar, .heading, .actions, .source, .metadata, .selectLabel {
+.toolbar, .heading, .actions, .source, .metadata {
   display: flex; align-items: center; gap: var(--neth-gap-sm); flex-wrap: wrap;
 }
 .toolbar { justify-content: flex-end; }
 .marketScope { display: inline-flex; align-items: center; gap: var(--neth-gap-xs); margin-inline-end: auto; font-weight: 600; text-underline-offset: .2em; }
 .heading, .source { justify-content: space-between; }
-.toolbar .stamp, .note, .metadata, .selectLabel { color: var(--muted); }
-.stamp, .metadata, .selectLabel, .actions span, .label { font-size: var(--neth-font-small); }
+.toolbar .stamp, .note, .metadata { color: var(--muted); }
+.stamp, .metadata, .actions > span, .label { font-size: var(--neth-font-small); }
 .panel, .metric { min-width: 0; }
 .panel h2, .heading h2, .metric > span { display: flex; align-items: center; gap: var(--neth-gap-sm); }
 .panel h2 { margin: 0; font-size: 1.2rem; }
 .metric > span { color: var(--muted); }
 .metric strong { display: block; margin-top: var(--neth-gap-sm); color: var(--ink); font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1.1; font-weight: 450; font-variant-numeric: tabular-nums; }
 .metric small { color: var(--muted); font-size: 0.5em; }
-.selectLabel { min-width: 0; max-width: 100%; }
-.selectLabel select {
-  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
-  border-radius: var(--neth-radius-pill); padding: var(--neth-gap-xs) var(--neth-gap-sm);
-  min-height: var(--neth-control-size); max-width: 100%; font: inherit;
-}
 .list { padding: 0; margin: 0; list-style: none; }
 .list > li { padding-block: var(--neth-gap-md); border-bottom: 1px solid var(--line); }
 .list > li:last-child { border-bottom: none; padding-bottom: 0; }

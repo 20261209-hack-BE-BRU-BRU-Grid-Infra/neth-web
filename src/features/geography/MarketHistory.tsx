@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Icon } from "neth-web-ui-components";
+import { Icon, Select } from "neth-web-ui-components";
 import { marketCopy } from "../market/copy";
 import type { Locale } from "../preferences/locale";
 import { geographyCopy } from "./copy";
@@ -54,17 +54,18 @@ export function MarketHistory({ data, locale }: { data: MarketSnapshot; locale: 
   const title = `${marketName(data.country, locale)} · ${g[labels[material]]}`;
   return <section className={styles.history} data-market-history={material} aria-label={c.title}>
     <header className={styles.header}><h2>{c.title}</h2>
-      <div className={styles.filters}><label>{c.series}
-        <select name="history-material" value={material} onChange={event => {
-          const choice = materials.find(item => item === event.target.value);
-          if (choice) setMaterial(choice);
-        }}>{materials.map(item => <option value={item} key={item}>{g[labels[item]]}</option>)}</select>
-      </label><label>{c.period}
-        <select name="history-period" value={period} disabled={!signal?.history || signal.history.length < 2}
-          onChange={event => { const value = event.target.value; if (value === "6" || value === "12" || value === "all") setPeriod(value); }}>
-          <option value="6">{c.six}</option><option value="12">{c.twelve}</option><option value="all">{c.all}</option>
-        </select>
-      </label></div>
+      <div className={styles.filters}>
+        <Select label={c.series} caption={c.series} data-scope="history-material" value={material}
+          options={materials.map(item => ({value: item, label: g[labels[item]]}))}
+          onChange={value => {
+            const choice = materials.find(item => item === value);
+            if (choice) setMaterial(choice);
+          }}/>
+        <Select label={c.period} caption={c.period} data-scope="history-period" value={period}
+          disabled={!signal?.history || signal.history.length < 2}
+          options={[{value: "6", label: c.six}, {value: "12", label: c.twelve}, {value: "all", label: c.all}]}
+          onChange={value => { if (value === "6" || value === "12" || value === "all") setPeriod(value); }}/>
+      </div>
     </header>
     {points.length ? <Values rows={points} locale={locale} title={title} />
       : <p className={styles.empty} data-history-empty="true" role="status">{title} · {signal ? c.latestOnly

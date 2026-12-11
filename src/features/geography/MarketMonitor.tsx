@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Button, Icon } from "neth-web-ui-components";
+import { Button, Icon, Select } from "neth-web-ui-components";
 import { authDestination } from "../auth/session";
 import { marketCopy } from "../market/copy";
 import { displayDate } from "../market/format";
@@ -63,7 +63,7 @@ export function MarketMonitor() {
   const inherited = typeof project?.body.country === "string" && project.body.country ? project.body.country : customer?.country ?? "EU";
   const explicit = params.get("country");
   const selected = explicit ?? inherited;
-  const options = MARKETS.filter(code => code !== "EU").map(code => ({ code, label: marketName(code, locale) }))
+  const options = MARKETS.filter(code => code !== "EU").map(code => ({ value: code, label: marketName(code, locale) }))
     .sort((a, b) => a.label.localeCompare(b.label, locale));
   const projectQuery = new URLSearchParams();
   if (customer) projectQuery.set("customer", customer.id);
@@ -80,13 +80,10 @@ export function MarketMonitor() {
         {project && <Link href={`/workspace/projects?${projectQuery}`} aria-label={c.projectSetting} title={c.projectSetting}><Icon name="settings" size="1.1em" /></Link>}
       </p>
     </div>
-      <label className={styles.selector}><span>{c.marketSelector}</span>
-        <select name="country" value={selected} onChange={event => { if (isMarket(event.target.value)) selectMarket(event.target.value); }}>
-          {!isMarket(selected) && <option value={selected} disabled>{marketName(selected, locale) || "—"}</option>}
-          <option value="EU">{c.eu}</option>
-          {options.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
-        </select>
-      </label>
+      <Select className={styles.selector} label={c.marketSelector} caption={c.marketSelector}
+        data-scope="country" value={selected} placeholder={marketName(selected, locale) || "—"}
+        options={[{value: "EU", label: c.eu}, ...options]}
+        onChange={value => { if (isMarket(value)) selectMarket(value); }}/>
     </header>
     <div className={styles.actions}>
       {selected !== "EU" && <button type="button" onClick={() => selectMarket("EU")}>{c.viewEu}<Icon name="arrow-right" size="1em" /></button>}

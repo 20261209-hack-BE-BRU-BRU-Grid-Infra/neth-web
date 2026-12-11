@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { EvidenceMap } from "neth-web-ui-canvas";
-import { Icon, Panel } from "neth-web-ui-components";
+import { Icon, Panel, Select } from "neth-web-ui-components";
 import { marketCopy } from "./copy";
 import { type Signal, signalKey } from "./dashboard";
 import { displayDate, type Locale, materialLabel, observedDate, referenceMonth, signalTitle } from "./format";
@@ -58,12 +58,8 @@ export function Signals({ signals, locale }: { signals: Signal[]; locale: Locale
     <Panel className={styles.panel}>
       <div className={styles.heading}>
         <h2><Icon name="market" />{c.signals}</h2>
-        {categories.length > 0 && <label className={styles.selectLabel}>{c.materials}
-          <select value={material} onChange={event => setFilter(event.target.value)} title={c.filter}>
-            <option value="">{c.all}</option>
-            {categories.map(key => <option key={key} value={key}>{materialLabel(key, locale)}</option>)}
-          </select>
-        </label>}
+        {categories.length > 0 && <Select label={c.filter} caption={c.materials} value={material} onChange={setFilter}
+          options={[{value: "", label: c.all}, ...categories.map(key => ({value: key, label: materialLabel(key, locale)}))]}/>}
       </div>
       {selected.length > 0 ? <>
         <ul className={styles.list}>{selected.map(item => <SignalRow key={signalKey(item)} item={item} locale={locale} />)}</ul>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Select } from "neth-web-ui-components";
 import type { Locale } from "@/features/preferences/locale";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
 import { WorkspaceRequestError } from "@/features/scope/client";
@@ -118,14 +119,15 @@ function ContentEditor({ item, locale, onSaved, onConflict, selectedSlide, onSel
         {deck ? copy.editSlide : copy.editSummary}
       </button>}
     </div>
-    {deck && <label className={s.field}>{copy.select}
-      <select className={s.fieldInput} name="review-slide" value={index} disabled={!!draft} onChange={event => {
-        const next = Number(event.currentTarget.value);
+    {deck && <Select label={copy.select} caption={copy.select} data-scope="review-slide"
+      value={String(index)} disabled={!!draft}
+      options={slides.map((slide, i) => ({value: String(i), label: `${i + 1}. ${slide.title}`}))}
+      onChange={value => {
+        const next = Number(value);
         setChoice(next);
         onSelectSlide?.(next);
         setSaved(false);
-      }}>{slides.map((slide, i) => <option key={i} value={i}>{i + 1}. {slide.title}</option>)}</select>
-    </label>}
+      }}/>}
     {target.author && <p className={s.metadata} data-editor-actor={target.author}>
       <span>{copy.editedBy} <bdi title={target.author}>{label ? label + " · " : ""}{target.author.slice(0, 8)}</bdi></span>
       {target.updated && <time dateTime={new Date(target.updated * 1000).toISOString()}>
