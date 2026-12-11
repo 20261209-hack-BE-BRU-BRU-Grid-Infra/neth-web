@@ -22,7 +22,7 @@ export function Landing({hasSession}: {hasSession: boolean}) {
   const copy = landingCopy[locale];
   const shell = COPY[locale];
   const {enter, pending, failure} = useWorkspaceEntry(hasSession);
-  return <main id="main-content" className={home.page}>
+  return <main id="main-content" tabIndex={-1} className={home.page}>
     <section className={home.intro} aria-labelledby="landing-title">
       <p className={home.kicker}><span aria-hidden="true"/>{shell.market}</p>
       <h1 id="landing-title">{copy.title}</h1>
@@ -58,7 +58,7 @@ export function Landing({hasSession}: {hasSession: boolean}) {
 export function Login() {
   const {locale} = usePreferences();
   const copy = COPY[locale];
-  return <main id="main-content" className={s.loginPage}><section className={s.loginPanel}>
+  return <main id="main-content" tabIndex={-1} className={s.loginPage}><section className={s.loginPanel}>
     <span className={s.circle}><Icon name="login" size={22}/></span>
     <h1>{copy.loginTitle}</h1><p>{copy.loginIntro}</p><SignIn showForm/>
   </section></main>;
