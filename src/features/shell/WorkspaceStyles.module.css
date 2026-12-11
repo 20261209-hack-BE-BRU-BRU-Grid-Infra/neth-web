@@ -24,16 +24,14 @@
 .customerControl select option,.context select option { background: var(--panel); color: var(--ink); }
 .customerControl select:disabled,.context select:disabled { opacity: 1; }
 .railScroll { overflow-y: auto; overscroll-behavior: contain; flex: 1; min-height: 0; scrollbar-width: thin; }
-.nav,.chatList { padding: 0 .72rem; }
-.group,.chatList { display: grid; gap: .1rem; margin-block: .7rem 1rem; }
-.group p,.chatList p { padding: .18rem .65rem .35rem; font-size: .71rem; color: var(--muted); font-weight: 660; letter-spacing: .045em; }
+.nav { padding: 0 .72rem; }
+.group { display: grid; gap: .1rem; margin-block: .7rem 1rem; }
+.group p { padding: .18rem .65rem .35rem; font-size: .71rem; color: var(--muted); font-weight: 660; letter-spacing: .045em; }
 .navLink { display: flex; align-items: center; gap: .7rem; min-height: 2.42rem; border-radius: .65rem; text-decoration: none; color: var(--ink); font-size: .9rem; line-height: 1.2; padding: .45rem .68rem; }
 .navLink svg { flex: none; color: var(--muted); }
-.navLink:hover,.chatList a:hover { background: var(--hover); }
+.navLink:hover { background: var(--hover); }
 .navLink[aria-current="page"] { background: color-mix(in srgb,var(--accent) 13%,var(--panel)); font-weight: 670; color: var(--accent); }
 .navLink[aria-current="page"] svg { color: var(--accent); }
-.chatList a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; color: var(--muted); font-size: .83rem; padding: .4rem .72rem; border-radius: .5rem; }
-.chatDot { display: inline-block; height: .32rem; width: .32rem; background: var(--line); border-radius: 50%; margin-right: .7rem; vertical-align: middle; }
 .railFoot { display: flex; align-items: center; gap: .55rem; margin-top: auto; padding: .78rem .9rem; border-top: 1px solid var(--line); }
 .avatar,.contextIcon { width: 2.15rem; height: 2.15rem; display: grid; place-items: center; background: var(--surface); color: var(--accent); border: 1px solid var(--line); border-radius: .7rem; }
 .identity { min-width: 0; flex: 1; }

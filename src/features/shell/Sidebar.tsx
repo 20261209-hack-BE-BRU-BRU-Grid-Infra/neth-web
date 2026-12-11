@@ -7,6 +7,7 @@ import type { User } from "@/features/auth/session";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
 import { COPY } from "./copy";
+import { ProjectChats } from "./ProjectChats";
 import { navigation, sectionFor, sections } from "./workspaceNav";
 import s from "./WorkspaceStyles.module.css";
 
@@ -15,7 +16,7 @@ export function Sidebar({ user, onLogout, logoutFailure, onClose }: {
 }) {
   const {locale} = usePreferences();
   const copy = COPY[locale], t = navigation[locale];
-  const {customers, customer, selectCustomer, chats, href} = useWorkspaceScope();
+  const {customers, customer, selectCustomer, href} = useWorkspaceScope();
   const pathname = usePathname();
   const section = sectionFor(pathname);
   return <div className={s.railContent}>
@@ -35,21 +36,17 @@ export function Sidebar({ user, onLogout, logoutFailure, onClose }: {
       <Icon name="chevron-down" size={13}/>
     </label>
     <div className={s.railScroll}>
-      <nav aria-label={copy.nav} className={s.nav}>
-        {(["work","manage"] as const).map(group => <div className={s.group} key={group}>
+      {(["work","manage"] as const).map(group => <div key={group}>
+        <nav aria-label={t[group]} className={s.nav}><div className={s.group}>
           <p>{t[group]}</p>
           {sections.filter(item => item.group === group).map(item => <Link key={item.key}
             href={href(item.path)} className={s.navLink} onClick={onClose}
             aria-current={section?.key === item.key ? "page" : undefined}>
             <Icon name={item.icon} size={19}/><span>{t[item.key]}</span>
           </Link>)}
-        </div>)}
-      </nav>
-      {chats.length > 0 && <nav className={s.chatList} aria-label={t.recent}>
-        <p>{t.recent}</p>
-        {chats.slice(0, 4).map(chat => <Link href={href("/workspace/chat/" + chat.id)} key={chat.id}
-          onClick={onClose} title={chat.title}><span className={s.chatDot} aria-hidden="true"/>{chat.title}</Link>)}
-      </nav>}
+        </div></nav>
+        {group === "work" && <ProjectChats title={t.recent} onNavigate={onClose}/>}
+      </div>)}
     </div>
     <div className={s.railFoot}>
       <span className={s.avatar} aria-hidden="true"><Icon name="user" size={17}/></span>
