@@ -41,6 +41,8 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
   const expanded = selected.tool !== "closed";
   const explicitTool = expanded && params.has("tool");
   const panelId = useId();
+  const workbench = useRef<HTMLDivElement>(null);
+  const revealCall = useRef(false);
   const pane = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const desktopOpen = useRef<HTMLButtonElement>(null);
@@ -49,6 +51,9 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
     const url = new URL(window.location.href);
     const href = panelHref(url, next, chatId, defaultCountry);
     if (href === url.pathname + url.search + url.hash) return;
+    revealCall.current = next.tool !== "closed" && !!toggle.current?.offsetWidth
+      && toggle.current.getAttribute("aria-expanded") === "false"
+      && !!workbench.current?.querySelector("[data-chat-pane] [data-active-call]");
     window.history.pushState(null, "", href);
     window.dispatchEvent(new Event(historyChanged));
   }, [chatId, defaultCountry]);
@@ -78,6 +83,11 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
     return () => window.removeEventListener("neth:chat-tool", result);
   }, [chatId, documents, refresh, open]);
   useEffect(() => {
+    if (revealCall.current && explicitTool) {
+      revealCall.current = false;
+      // The mobile chat can be scrolled down to the microphone when its spoken result opens.
+      workbench.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
     if (focusAfter.current === "close" && !expanded) {
       (desktopOpen.current?.offsetWidth ? desktopOpen.current : toggle.current)?.focus();
       focusAfter.current = null;
@@ -95,7 +105,7 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
     open(expanded ? selected : {tool:"artifacts"});
   }
 
-  return <div className={s.workbench} data-chat-workbench={chatId}>
+  return <div ref={workbench} className={s.workbench} data-chat-workbench={chatId}>
     <div className={s.mobileBar} data-tools-on={explicitTool}>
       <button ref={toggle} type="button" className={s.action} aria-expanded={explicitTool}
         aria-controls={panelId} onClick={() => explicitTool ? close() : reveal()}>
@@ -103,7 +113,12 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
       </button>
     </div>
     <div className={s.grid} data-open={expanded} data-mobile-tools={explicitTool}>
-      <div className={s.chat} data-chat-pane>{children}</div>
+      <div className={s.chat} data-chat-pane onClick={event => {
+        if (!explicitTool || !toggle.current?.offsetWidth || !(event.target instanceof Element)
+          || !event.target.closest('[data-voice-action="end"]')) return;
+        // Ending a compact call removes its controls. Hand keyboard focus to the open tool.
+        pane.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: event.detail > 0 });
+      }}>{children}</div>
       {expanded ? <aside id={panelId} ref={pane} aria-label={t.tools} className={s.panel} data-tools-panel={selected.tool}
         onKeyDown={event => {
           if (event.key === "Escape" && !event.defaultPrevented && event.target instanceof Element
