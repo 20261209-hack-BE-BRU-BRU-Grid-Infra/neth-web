@@ -67,7 +67,8 @@ export function ArchitectureDiagram({ step, labels, print = false }: DiagramProp
     const from = previous.current;
     previous.current = step;
     svg.current?.setAttribute("data-from", String(from + 1));
-    if (print || from >= step || step === 3 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (print || from >= step || step === 3 || motion.matches) return;
     const dot = svg.current?.querySelector<SVGCircleElement>(`[data-travel="${step}"]`);
     if (!dot) return;
     const edge = connections[step - 1];
@@ -82,7 +83,9 @@ export function ArchitectureDiagram({ step, labels, print = false }: DiagramProp
       timing,
     );
     const fade = dot.animate([{ opacity: 1 }, { opacity: 1, offset: .85 }, { opacity: 0 }], timing);
-    return () => { move.cancel(); fade.cancel(); };
+    const cancel = () => { move.cancel(); fade.cancel(); };
+    motion.addEventListener("change", cancel);
+    return () => { motion.removeEventListener("change", cancel); cancel(); };
   }, [step, print]);
 
   const accessibleLabels = blocks.slice(0, step + 1).map(({ title }, i) => `${title} — ${labels[i]}`);

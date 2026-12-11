@@ -60,7 +60,7 @@
 }
 .arrows { display: flex; gap: .875rem; }
 .stage :is(.back, .next) {
-  display: inline-flex; align-items: center; gap: .5rem;
+  display: inline-flex; align-items: center; gap: .25rem;
   border: 2px solid var(--drawing-ink); border-radius: 0;
   min-height: 2.75rem; padding: 0 1.125rem; background: transparent; color: var(--drawing-ink);
   font-size: .9375rem; font-weight: 600;
@@ -126,6 +126,9 @@
   .panel[data-phase="entering"] > :nth-child(3) { animation-delay: 100ms; }
 }
 @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage *::before, .stage *::after { animation: none !important; transition: none !important; }
+}
 @media print {
   .stage { height: 9in; min-height: 0; grid-template-rows: auto 1fr; }
   .content { grid-template-columns: minmax(0, 1fr) 24.375rem; }
