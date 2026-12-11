@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, Icon } from "neth-web-ui-components";
 import { marketName } from "../geography/markets";
-import { MARKETS } from "../geography/model";
+import { isMarket, MARKETS } from "../geography/model";
 import { usePreferences } from "../preferences/Preferences";
 import { useWorkspaceScope } from "../scope/WorkspaceScope";
 import { COPY } from "../shell/copy";
@@ -11,13 +11,14 @@ import { mapCopy } from "./copy";
 import { MarketDetails } from "./MarketDetails";
 import { MapPlot } from "./MapPlot";
 import { countriesToFetch, countryClients, countrySignals } from "./mapModel";
+import { useSelectedMarketCountry, useSetMarketCountry } from "./selectedCountry";
 import { useMapFeeds } from "./useMapFeeds";
 import { countryAtLocation, loadWorldGeography, type WorldCountry } from "./world-geography";
 import styles from "./Map.module.css";
 
-type MapProps = { initialCountry?: string; compact?: boolean };
+type MapProps = { initialCountry?: string; compact?: boolean; onCountryChange?: (country: string) => void };
 
-function Atlas({ initialCountry = "EU", compact }: MapProps) {
+function Atlas({ initialCountry = "EU", compact, onCountryChange }: MapProps) {
   const scope = useWorkspaceScope();
   const { locale } = usePreferences();
   const c = mapCopy[locale];
@@ -30,6 +31,8 @@ function Atlas({ initialCountry = "EU", compact }: MapProps) {
   const [attempt, setAttempt] = useState(0);
   const [location, setLocation] = useState<"locateWait" | "denied" | "unresolved">();
   const locationRequest = useRef(0);
+  const lastInitialCountry = useRef(initialCountry);
+  const setRoomCountry = useSetMarketCountry();
   const clients = useMemo(() => countryClients(scope.customers), [scope.customers]);
   const countryOptions = useMemo(() =>
     [...new Set([...MARKETS, ...clients.keys(), ...countries.map(row => row.code), selected])]
@@ -51,11 +54,27 @@ function Atlas({ initialCountry = "EU", compact }: MapProps) {
     return () => { active = false; locationRequest.current++; };
   }, [attempt]);
 
+  useEffect(() => {
+    if (lastInitialCountry.current !== initialCountry) {
+      lastInitialCountry.current = initialCountry;
+      locationRequest.current++;
+      setLocation(undefined);
+      setSelected(initialCountry);
+      setFocused(Boolean(compact && initialCountry !== "EU"));
+    }
+  }, [compact, initialCountry]);
+
+  useEffect(() => {
+    if (compact && (isMarket(selected) || countries.some(row => row.code === selected))) setRoomCountry?.(selected);
+  }, [compact, countries, selected, setRoomCountry]);
+
   function select(code: string) {
     locationRequest.current++;
     setLocation(undefined);
     setSelected(code);
     setFocused(code !== "EU");
+    if (compact && (isMarket(code) || countries.some(row => row.code === code))) setRoomCountry?.(code);
+    onCountryChange?.(code);
   }
 
   function locate() {
@@ -108,14 +127,16 @@ function Atlas({ initialCountry = "EU", compact }: MapProps) {
   </section>;
 }
 
-export function MarketMap({ initialCountry, compact }: MapProps) {
+export function MarketMap({ initialCountry, compact, onCountryChange }: MapProps) {
   const { snapshot, customer, project, error, refresh } = useWorkspaceScope();
   const { locale } = usePreferences();
-  const code = [initialCountry, project?.body.country, customer?.country]
+  const roomCountry = useSelectedMarketCountry();
+  const code = [initialCountry, compact ? roomCountry : undefined, project?.body.country, customer?.country]
     .find((value): value is string => typeof value === "string" && /^[A-Z]{2}$/i.test(value))?.toUpperCase() ?? "EU";
   if (!snapshot || !customer) return <section className={styles.section} aria-label={mapCopy[locale].title}>
     <p role={error ? "alert" : "status"}>{error ? COPY[locale].unavailable : COPY[locale].loading}</p>
     {error && <Button variant="secondary" onClick={() => void refresh()}>{COPY[locale].retry}</Button>}
   </section>;
-  return <Atlas key={JSON.stringify([snapshot.actor, customer.id, project?.id, code])} initialCountry={code} compact={compact}/>;
+  return <Atlas key={JSON.stringify([snapshot.actor, customer.id, project?.id])} initialCountry={code} compact={compact}
+    onCountryChange={onCountryChange}/>;
 }
