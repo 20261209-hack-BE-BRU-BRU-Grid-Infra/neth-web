@@ -45,6 +45,8 @@ export function CanvasWorkspace({ canvasId, initialBriefId, embedded, onOpenCanv
   const canvases = entries.filter(item => item.kind === "canvas");
   const briefs = entries.filter(item => item.kind === "brief");
   const canvas = canvases.find(item => item.id === canvasId);
+  const briefLinks = briefs.map(brief => ({ id: brief.id, title: brief.title,
+    href: href("/workspace/briefs/" + encodeURIComponent(brief.id)) }));
   return <>
     {error && <div className={s.warning}>
       <p role="status">{t.loadError}</p>
@@ -53,7 +55,14 @@ export function CanvasWorkspace({ canvasId, initialBriefId, embedded, onOpenCanv
     {!canvasId ? <CanvasLibrary key={[customer.id, project.id, initialBriefId].join("/")}
       project={project} canvases={canvases} initialBriefId={initialBriefId} embedded={embedded} onOpenCanvas={onOpenCanvas} onOpenBrief={onOpenBrief}
       brief={briefs.find(item => item.id === initialBriefId)}/> :
-    <section className={s.page} data-embedded={embedded} data-artifact-kind="canvas" data-canvas-id={canvas?.id}>
+    <section className={s.page} data-embedded={embedded} data-artifact-kind="canvas" data-canvas-id={canvas?.id}
+      onClick={onOpenBrief ? event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+        if (!link || link.target || link.hasAttribute("download")) return;
+        const brief = briefLinks.find(entry => entry.href === link.getAttribute("href"));
+        if (brief) { event.preventDefault(); onOpenBrief(brief.id); }
+      } : undefined}>
     {!embedded && <Link href={href("/workspace/canvas")} className={s.back}><Icon name="arrow-left" size={16}/>{t.back}</Link>}
     {canvas ? <>
       <header className={s.heading}><div><p className={s.context}><bdi>{project.title}</bdi></p>
@@ -61,8 +70,7 @@ export function CanvasWorkspace({ canvasId, initialBriefId, embedded, onOpenCanv
       <ProjectCanvas key={customer.id + "/" + project.id + "/" + canvas.id} locale={locale} renderIcon={renderIcon}
         customerId={customer.id} projectId={project.id} canvasId={canvas.id} actor={snapshot.actor}
         countryCode={typeof project.body.country === "string" ? project.body.country : customer.country}
-        briefs={briefs.map(brief => ({ id: brief.id, title: brief.title,
-          href: href("/workspace/briefs/" + encodeURIComponent(brief.id)) }))}/>
+        briefs={briefLinks}/>
     </> : <><Title>{t.title}</Title><p className={s.state} role="status">{loading ? t.loading : t.notFound}</p></>}
     </section>}
   </>;
