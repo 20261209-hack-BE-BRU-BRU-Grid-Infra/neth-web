@@ -5,7 +5,7 @@
     "": {
       "name": "neth-web",
       "dependencies": {
-        "neth-web-ui-3d": "file:vendor/neth-web-ui-3d-0.1.1.tgz",
+        "neth-web-ui-3d": "file:vendor/neth-web-ui-3d-0.2.0-26f165fe.tgz",
         "neth-web-ui-canvas": "file:vendor/neth-web-ui-canvas-0.2.1-9e808323.tgz",
         "neth-web-ui-chat": "file:vendor/neth-web-ui-chat-0.2.5-9e7f67a6.tgz",
         "neth-web-ui-components": "file:vendor/neth-web-ui-components-0.2.0-014ef095.tgz",
@@ -267,7 +267,7 @@
 
     "nanoid": ["nanoid@3.3.20", "", { "bin": { "nanoid": "bin/nanoid.cjs" } }, "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ=="],
 
-    "neth-web-ui-3d": ["neth-web-ui-3d@vendor/neth-web-ui-3d-0.1.1.tgz", { "dependencies": { "three": "0.187.0" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-DXMFCmPDf28b1Ph9MdSyc5OuIS8DUgJOxYQqU+8C9tQgjJSXEFpsnWB9gjCjQQy5pJtn6Tih+FJjGP/cu6KUig=="],
+    "neth-web-ui-3d": ["neth-web-ui-3d@vendor/neth-web-ui-3d-0.2.0-26f165fe.tgz", { "dependencies": { "three": "0.187.0" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-aZPkD9lhVxN65F2omXiG+lLmsx3XCiXYRByyl4/7zP1cEhPz3E1s0arKK4cRZ7X7nOZ5jUT0aB2TH669MzR01w=="],
 
     "neth-web-ui-canvas": ["neth-web-ui-canvas@vendor/neth-web-ui-canvas-0.2.1-9e808323.tgz", { "dependencies": { "next": "16.5.1", "react": "19.3.1", "react-dom": "19.3.1" } }, "sha512-xX7gDT+3R5HjoDzPyONg+IEQlca/z3QkURd84zBwDniUqSdJe4cln7fVCVH64yzc3GqNBzYGvkfJHlaFn8LS3A=="],
 
