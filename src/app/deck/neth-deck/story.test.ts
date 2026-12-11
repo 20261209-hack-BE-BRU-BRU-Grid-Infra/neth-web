@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { copperGrowth, copperSeries, briefSource } from "./evidenceWindow";
-import { isArchitectureSlide, kinds, slideContents, slideFromHash, storyStart } from "./story";
+import { architectureSection, kinds, slideContents, slideFromHash } from "./story";
 import { architectureCopy } from "./architectureCopy";
+import { technologyCopy } from "./technologyCopy";
 import { LOCALES } from "@/features/preferences/locale";
 
 test("every slide has a stable link and a localized title", () => {
@@ -13,9 +14,16 @@ test("every slide has a stable link and a localized title", () => {
     const slides = slideContents(locale);
     assert.equal(slides.length, kinds.length);
     assert.equal(new Set(slides.map(slide => slide.title)).size, kinds.length);
-    assert.deepEqual(slides.filter((_, index) => isArchitectureSlide(index)), architectureCopy[locale].stages);
-    assert.equal(slideFromHash("#5"), storyStart);
-    assert.equal(slideFromHash("#8"), storyStart + 3);
+    assert.deepEqual(slides.slice(4, 8), architectureCopy[locale].stages);
+    assert.deepEqual(slides.slice(12), technologyCopy[locale].stages);
+    assert.equal(kinds[slideFromHash("#9")], "brief");
+    assert.equal(kinds[slideFromHash("#12")], "video");
+    assert.equal(architectureSection(11), undefined);
+    assert.deepEqual(architectureSection(4), architectureSection(7));
+    assert.deepEqual(architectureSection(12), architectureSection(15));
+    assert.notDeepEqual(architectureSection(7), architectureSection(12));
+    assert.ok(technologyCopy[locale].stages[3].source);
+    assert.match(technologyCopy[locale].stages[3].title, /Apertus/);
   }
 });
 

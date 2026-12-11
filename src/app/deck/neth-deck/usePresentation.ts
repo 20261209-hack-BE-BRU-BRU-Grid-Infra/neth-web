@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isArchitectureSlide, kinds, slideFromHash, storyStart } from "./story";
+import { architectureSection, kinds, slideFromHash } from "./story";
 
 function go(index: number) {
   const slide = Math.min(kinds.length, Math.max(1, index + 1));
@@ -15,9 +15,10 @@ function onDeckKey(event: KeyboardEvent, toggleFull: () => void) {
   const next: Record<string, number> = {
     ArrowLeft: index - 1, ArrowRight: index + 1, PageUp: index - 1, PageDown: index + 1, Home: 0, End: kinds.length - 1,
   };
-  if (isArchitectureSlide(index)) {
-    next.Home = storyStart;
-    next.End = storyStart + 3;
+  const section = architectureSection(index);
+  if (section) {
+    next.Home = section.start;
+    next.End = section.end;
     next.Backspace = index - 1;
     if (!target?.closest("button,a")) { next[" "] = index + 1; next.Enter = index + 1; }
     if (event.key.toLowerCase() === "f") { event.preventDefault(); toggleFull(); return; }

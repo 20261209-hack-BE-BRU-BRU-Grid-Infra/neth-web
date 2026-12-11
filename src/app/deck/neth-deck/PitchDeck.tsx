@@ -7,7 +7,7 @@ import { Select } from "neth-web-ui-components";
 import { ArchitectureStage } from "./ArchitectureStage";
 import { deckCopy, type DeckLocale } from "./copy";
 import { SlideVisual } from "./SlideVisual";
-import { isArchitectureSlide, kinds, slideContents, storyStart } from "./story";
+import { architectureSection, kinds, slideContents } from "./story";
 import { storyCopy } from "./storyCopy";
 import { usePresentation } from "./usePresentation";
 import styles from "./DeckStyles.module.css";
@@ -34,13 +34,17 @@ function Slide({ index, locale, print = false }: { index: number; locale: DeckLo
 
 function PrintDeck({ locale }: { locale: DeckLocale }) {
   return <main id="main-content" className={storyStyles.paperDeck}>
-    {kinds.map((kind, index) => isArchitectureSlide(index) ? <article key={kind} data-print-slide={index + 1} data-print-architecture>
-      <ArchitectureStage locale={locale} step={index - storyStart} />
-    </article> : <article key={kind} data-print-slide={index + 1} className={styles.deck}>
-      <header className={styles.bar}><b className={styles.brand}>Neth</b><span>{deckCopy[locale].deck}</span></header>
-      <Slide index={index} locale={locale} print />
-      <footer>{index + 1} / {kinds.length}</footer>
-    </article>)}
+    {kinds.map((kind, index) => {
+      const section = architectureSection(index);
+      if (section) return <article key={kind} id={String(index + 1)} data-print-slide={index + 1} data-print-architecture>
+        <ArchitectureStage locale={locale} index={index} section={section} />
+      </article>;
+      return <article key={kind} data-print-slide={index + 1} className={styles.deck}>
+        <header className={styles.bar}><b className={styles.brand}>Neth</b><span>{deckCopy[locale].deck}</span></header>
+        <Slide index={index} locale={locale} print />
+        <footer>{index + 1} / {kinds.length}</footer>
+      </article>;
+    })}
     <button type="button" onClick={() => window.print()}>{storyCopy[locale].print}</button>
   </main>;
 }
@@ -62,9 +66,10 @@ function DeckControls({ locale, section, compact = false }: { locale: DeckLocale
 
 function InteractiveDeck({ locale }: { locale: DeckLocale }) {
   const show = usePresentation(), base = deckCopy[locale], slides = slideContents(locale);
-  if (isArchitectureSlide(show.index)) return <main id="main-content" className={styles.architecture} ref={show.root}>
+  const section = architectureSection(show.index);
+  if (section) return <main id="main-content" className={styles.architecture} ref={show.root}>
     {show.error && <p role="alert" className={styles.error}>{base.fullscreenError}</p>}
-    <ArchitectureStage locale={locale} step={show.index - storyStart} onNavigate={show.setIndex}
+    <ArchitectureStage key={section.start} locale={locale} index={show.index} section={section} onNavigate={show.setIndex}
       controls={<DeckControls locale={locale} section={show} compact />} />
   </main>;
   return <main id="main-content" className={styles.deck} ref={show.root}>
