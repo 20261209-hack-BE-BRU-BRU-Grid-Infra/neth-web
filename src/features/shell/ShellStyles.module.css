@@ -7,12 +7,12 @@
 .brand { gap: .55rem; letter-spacing: -.065em; font-size: 1.8rem; font-weight: 670; line-height: 1; }
 .logo { display: grid; place-items: center; width: 2.1rem; aspect-ratio: 1; color: var(--photo-button-ink); background: var(--photo-accent); border-radius: 50%; font-size: 1.23rem; font-weight: 750; font-style: italic; }
 .headerActions { max-inline-size: 100%; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; margin-inline-start: auto; }
-.deckLink,.language,.iconButton { color: var(--ink); background: var(--panel); border: .065rem solid var(--line); border-radius: 4rem; min-height: var(--control); }
-.deckLink,.language { padding: .5rem .75rem; font-size: .84rem; font-weight: 550; }
+.deckLink,.iconButton { color: var(--ink); background: var(--panel); border: .065rem solid var(--line); border-radius: 4rem; min-height: var(--control); }
+.deckLink { padding: .5rem .75rem; font-size: .84rem; font-weight: 550; }
 .deckLink { gap: .25rem; }
 .deckLink svg { display: none; }
 .iconButton { width: var(--control); display: grid; place-items: center; }
-.language { max-width: 6rem; }
+.language { max-inline-size: 8.5rem; }
 .page { padding-bottom: 2rem; }
 .hero,.loginPanel,.area,.workspaceNav { border-radius: var(--radius-lg); border: .065rem solid var(--line); overflow: hidden; }
 .hero { position: relative; isolation: isolate; background: var(--photo-base); color: var(--photo-text); min-height: 30rem; display: grid; align-items: end; }

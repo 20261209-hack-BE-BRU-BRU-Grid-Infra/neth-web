@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon } from "neth-web-ui-components";
+import { Icon, IconButton, Select } from "neth-web-ui-components";
 import type { User } from "@/features/auth/session";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
@@ -22,19 +22,16 @@ export function Sidebar({ user, onLogout, logoutFailure, onClose }: {
   return <div className={s.railContent}>
     <div className={s.railHead}>
       <Link className={s.brand} href="/" onClick={onClose} aria-label={`Neth · ${copy.back}`}>
-        <img src="/icons/neth-192.png" alt="" width={36} height={36}/><span>Neth</span>
+        <img src="/icons/neth-192.png" alt="" width={26} height={26}/><span>Neth</span>
       </Link>
-      {onClose && <button type="button" aria-label={t.closeMenu} onClick={onClose} className={s.iconButton}><Icon name="close"/></button>}
+      {onClose && <IconButton icon="panel-left-close" label={t.closeMenu} onClick={onClose} placement="left" className={s.panelButton}/>}
     </div>
-    <label className={s.customerControl}>
-      <Icon name="layers" size={18}/>
-      <span><small>{t.customers}</small><select aria-label={t.customerChoice} data-scope="customer"
-        value={customer?.id ?? ""} disabled={!customers.length} onChange={event => { selectCustomer(event.target.value); onClose?.(); }}>
-        {!customer && <option value="">—</option>}
-        {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-      </select></span>
-      <Icon name="chevron-down" size={13}/>
-    </label>
+    <div className={s.customerControl}>
+      <Select className={s.customerPicker} label={t.customerChoice} caption={t.customers}
+        icon="layers" data-scope="customer" placeholder="—" value={customer?.id ?? ""} disabled={!customers.length}
+        options={customers.map(entry => ({ value: entry.id, label: entry.name }))}
+        onChange={id => { if (id !== customer?.id) selectCustomer(id); }}/>
+    </div>
     <div className={s.railScroll}>
       {(["work","manage"] as const).map(group => <div key={group}>
         <nav aria-label={t[group]} className={s.nav}><div className={s.group}>
@@ -42,10 +39,10 @@ export function Sidebar({ user, onLogout, logoutFailure, onClose }: {
           {sections.filter(item => item.group === group).map(item => <Link key={item.key}
             href={href(item.path)} className={s.navLink} onClick={onClose}
             aria-current={section?.key === item.key ? "page" : undefined}>
-            <Icon name={item.icon} size={19}/><span>{t[item.key]}</span>
+            <Icon name={item.icon} size={16}/><span>{t[item.key]}</span>
           </Link>)}
         </div></nav>
-        {group === "work" && <ProjectChats title={t.recent} onNavigate={onClose}/>}
+        {group === "work" && <ProjectChats title={t.projects} onNavigate={onClose}/>}
       </div>)}
     </div>
     <div className={s.railFoot}>

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Icon } from "neth-web-ui-components";
+import { Icon, IconButton, Select } from "neth-web-ui-components";
 import { clearChatDrafts } from "neth-web-ui-chat";
 import { clearEditorialDrafts } from "@/features/briefs/review/draftStorage";
 import { authDestination, type User } from "@/features/auth/session";
@@ -39,6 +39,7 @@ export function WorkspaceChrome({user, onIdentityChange, children}: {
   const tabs = sections.slice(0, 4);
   const [logoutFailure, setLogoutFailure] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [railOpen, setRailOpen] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
   const priorActor = useRef<string | null>(null);
   useEffect(() => {
@@ -73,26 +74,29 @@ export function WorkspaceChrome({user, onIdentityChange, children}: {
     const { pathname, search, hash } = window.location;
     window.location.assign(authDestination("/login", hash, pathname + search));
   }
-  return <div className={s.frame}>
+  return <div className={s.frame} data-rail={railOpen ? "open" : "closed"} data-conversation={active?.key === "chat" || undefined}>
     <a className={s.skip} href="#main-content">{copy.skip}</a>
-    <aside id="workspace-sidebar" className={s.desktop}><Sidebar {...common}/></aside>
+    <div className={s.railToggle}>
+      <IconButton icon={railOpen ? "panel-left-close" : "panel-left-open"} label={railOpen ? t.closeMenu : t.openMenu}
+        className={s.panelButton} placement={railOpen ? "left" : "right"}
+        data-action="toggle-workspace-sidebar" aria-controls="workspace-sidebar"
+        aria-expanded={railOpen} onClick={() => setRailOpen(value => !value)}/>
+    </div>
+    <aside id="workspace-sidebar" className={s.desktop} inert={!railOpen}><Sidebar {...common}/></aside>
     <section className={s.body}>
       <header className={s.toolbar}>
         <button className={s.menuTrigger} type="button" onClick={openMenu} data-action="workspace-menu"
           aria-expanded={menuOpen} aria-controls="workspace-navigation-dialog" title={t.openMenu} aria-label={t.openMenu}>
-          <Icon name="menu" size={21}/>
+          <Icon name="panel-left-open" size={18}/>
         </button>
         <div className={s.context}>
-          <span className={s.contextIcon}><Icon name="layers" size={18}/></span>
-          <label><small>{t.currentProject}</small>
-            <select value={project?.id ?? ""} aria-label={t.projectChoice} data-scope="project" disabled={!projects.length}
-              onChange={event => { selectProject(event.target.value || null); }}>
-              {!project && <option value="">{t.noProject}</option>}
-              {projects.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-            </select>
-          </label>
+          <Select className={s.projectPicker} label={t.projectChoice} caption={t.currentProject}
+            value={project?.id ?? ""} icon="project" data-scope="project" placeholder={t.noProject}
+            options={projects.map(item => ({ value: item.id, label: item.title }))}
+            disabled={!projects.length} onChange={id => { if (id !== project?.id) selectProject(id); }}/>
         </div>
         <div className={s.preferences}><PreferenceTools/></div>
+        {active?.key === "chat" && <div id="neth-chat-inspector-control" className={s.inspectorControl}/>}
       </header>
       <main id="main-content" tabIndex={-1} className={s.content}>
         {blocked ? <section className={s.access} aria-live="polite">
