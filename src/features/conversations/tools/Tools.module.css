@@ -55,6 +55,7 @@
 .back { padding-inline: .35rem; width: fit-content; }
 .back { margin-block-end: .5rem; color: var(--muted); }
 .catalog, .entries { display: grid; min-width: 0; gap: var(--neth-gap-sm); }
+.catalog { grid-template-columns: minmax(0, 1fr); }
 .filters { display: flex; flex-wrap: wrap; gap: var(--neth-gap-xs); }
 .control, .select {
   min-width: 0; max-width: 100%; min-height: var(--neth-control-size);
