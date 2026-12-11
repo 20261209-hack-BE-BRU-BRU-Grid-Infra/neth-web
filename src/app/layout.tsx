@@ -7,7 +7,6 @@ import { preferredLocale } from "@/features/preferences/locale";
 import { Header } from "@/features/shell/Header";
 
 export const metadata: Metadata = {
-  title: { default: "Neth · Market intelligence", template: "%s · Neth" },
   description: "European electricity market intelligence and procurement briefings.",
   manifest: "/manifest.json",
   icons: { icon: "/icons/neth-192.png", apple: "/icons/neth-192.png" },
