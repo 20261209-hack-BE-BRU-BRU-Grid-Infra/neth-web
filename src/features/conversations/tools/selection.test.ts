@@ -48,6 +48,7 @@ test("only the selected room can request a known tool with a valid target", () =
 });
 
 test("deep links discard mismatched or malformed tool parameters", () => {
+  assert.deepEqual(selectedPanel(new URLSearchParams()), {tool:"closed"});
   assert.deepEqual(selectedPanel(new URLSearchParams("tool=map&country=BE&artifact=" + brief)), {tool:"map",country:"BE"});
   assert.deepEqual(selectedPanel(new URLSearchParams("tool=map&country=javascript:")), {tool:"map"});
   assert.deepEqual(selectedPanel(new URLSearchParams("tool=agents&agent=unknown")), {tool:"agents"});

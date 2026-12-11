@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Icon } from "neth-web-ui-components";
+import { Button, Icon, Select } from "neth-web-ui-components";
 import { AgentNetwork } from "neth-web-ui-3d";
 import { useSelectedMarketCountry } from "@/features/market-map/selectedCountry";
 import type { Locale } from "@/features/preferences/locale";
@@ -74,12 +74,9 @@ export function AgentConversation({ chatId, locale, page, agentId, writable, ref
   const conversation = page.turns.filter(turn => involves(turn, selected));
   return <div className={styles.agentPanel}>
     <AgentNetwork nodes={nodes} edges={edges} selectedId={selected?.id} onSelect={pick} locale={locale}/>
-    {page.agents.length > 0 && <label className={styles.selector}>{t.chooseAgent}
-      <select value={agent ?? ""} onChange={event => pick(event.target.value)}>
-        {!agent && <option value="" disabled>{selected?.label ?? t.chooseAgent}</option>}
-        {page.agents.map(id => <option key={id} value={id}>{t.agentNames[id]}</option>)}
-      </select>
-    </label>}
+    {page.agents.length > 0 && <Select label={t.chooseAgent} caption={t.chooseAgent} value={agent ?? ""}
+      placeholder={selected?.label ?? t.chooseAgent} options={page.agents.map(id => ({ value: id, label: t.agentNames[id] }))}
+      onChange={pick}/>}
     {agent && <AgentForm key={agent} chatId={chatId} agent={agent} locale={locale} disabled={!writable}
       busy={page.turns.some(turn => turn.status === "pending")} onSent={refresh}/>}
     {selected && <section className={styles.thread} aria-label={selected.label}>

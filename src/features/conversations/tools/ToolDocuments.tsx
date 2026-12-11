@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Icon, type IconName } from "neth-web-ui-components";
+import { Icon, Select, type IconName } from "neth-web-ui-components";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
 import type { WorkspaceItem } from "@/features/scope/types";
@@ -25,11 +25,9 @@ export function ToolDocuments({ selection, open }: { selection: PanelSelection; 
     <div className={s.filters}>
       <label className={s.control}><Icon name="search" size={16}/><input aria-label={t.search} placeholder={t.search}
         type="search" value={match} onChange={event => setMatch(event.currentTarget.value)}/></label>
-      <select aria-label={t.all} value={kind ?? "artifacts"} className={s.select}
-        onChange={event => open({ tool: event.currentTarget.value === "brief" ? "brief"
-          : event.currentTarget.value === "presentation" ? "presentation" : "artifacts" })}>
-        <option value="artifacts">{t.all}</option><option value="brief">{t.brief}</option><option value="presentation">{t.presentation}</option>
-      </select>
+      <Select label={t.all} value={kind ?? "artifacts"}
+        options={[{ value: "artifacts", label: t.all }, { value: "brief", label: t.brief }, { value: "presentation", label: t.presentation }]}
+        onChange={value => open({ tool: value === "brief" || value === "presentation" ? value : "artifacts" })}/>
     </div>
     {entries.length > 0 ? <ul className={s.entries}>{entries.map(doc => <li key={doc.id}>
       <button data-tool-document={doc.id} type="button" className={s.doc} onClick={() => open({tool:doc.kind,artifact:doc.id})}>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useCallback, useEffect, useId, useRef, useSyncExternalStore } from "react";
-import { Icon, type IconName } from "neth-web-ui-components";
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { Icon, IconButton, type IconName } from "neth-web-ui-components";
 import { resolveMarketCountry, useSelectedMarketCountry } from "@/features/market-map/selectedCountry";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
@@ -39,20 +40,23 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
   const selected = selectedPanel(params);
   const group = selected.tool === "brief" || selected.tool === "presentation" ? "artifacts" : selected.tool;
   const expanded = selected.tool !== "closed";
-  const explicitTool = expanded && params.has("tool");
   const panelId = useId();
   const workbench = useRef<HTMLDivElement>(null);
+  const layout = useRef<HTMLDivElement>(null);
   const revealCall = useRef(false);
   const pane = useRef<HTMLElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const desktopOpen = useRef<HTMLButtonElement>(null);
+  const toggle = useRef<HTMLDivElement>(null);
+  const [toolbar, setToolbar] = useState<HTMLElement | null>(null);
   const focusAfter = useRef<"open" | "close" | null>(null);
+  useEffect(() => { setToolbar(document.getElementById("neth-chat-inspector-control")); }, []);
+  function singlePane() {
+    return !!layout.current && getComputedStyle(layout.current).getPropertyValue("--single-chat-pane").trim() === "1";
+  }
   const open = useCallback((next: PanelSelection) => {
     const url = new URL(window.location.href);
     const href = panelHref(url, next, chatId, defaultCountry);
     if (href === url.pathname + url.search + url.hash) return;
-    revealCall.current = next.tool !== "closed" && !!toggle.current?.offsetWidth
-      && toggle.current.getAttribute("aria-expanded") === "false"
+    revealCall.current = next.tool !== "closed" && singlePane() && !pane.current
       && !!workbench.current?.querySelector("[data-chat-pane] [data-active-call]");
     window.history.pushState(null, "", href);
     window.dispatchEvent(new Event(historyChanged));
@@ -73,7 +77,7 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
       if (!next) return;
       if (next.artifact && !documents.some(item => item.id === next.artifact && item.kind === next.tool)) void refresh();
       const active = document.activeElement;
-      const typingInChat = !!toggle.current?.offsetWidth && active instanceof HTMLTextAreaElement
+      const typingInChat = singlePane() && active instanceof HTMLTextAreaElement
         && active.closest("[data-chat-pane]") !== null && active.value.trim().length > 0;
       if (event.detail.automatic && (pane.current?.querySelector('[data-editor-dirty="true"]')
         || typingInChat || (active && pane.current?.contains(active) && active.matches('textarea,input:not([readonly]),[contenteditable="true"]')))) return;
@@ -83,38 +87,38 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
     return () => window.removeEventListener("neth:chat-tool", result);
   }, [chatId, documents, refresh, open]);
   useEffect(() => {
-    if (revealCall.current && explicitTool) {
+    if (revealCall.current && expanded) {
       revealCall.current = false;
       // The mobile chat can be scrolled down to the microphone when its spoken result opens.
       workbench.current?.scrollIntoView({ block: "start", behavior: "instant" });
     }
     if (focusAfter.current === "close" && !expanded) {
-      (desktopOpen.current?.offsetWidth ? desktopOpen.current : toggle.current)?.focus();
+      toggle.current?.querySelector("button")?.focus();
       focusAfter.current = null;
-    } else if (focusAfter.current === "open" && expanded && explicitTool) {
+    } else if (focusAfter.current === "open" && expanded) {
       pane.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
       focusAfter.current = null;
     }
-  }, [expanded, explicitTool]);
+  }, [expanded]);
   function close() {
     focusAfter.current = "close";
     open({tool:"closed"});
   }
   function reveal() {
     focusAfter.current = "open";
-    open(expanded ? selected : {tool:"artifacts"});
+    open({tool:"artifacts"});
   }
 
+  const control = <div ref={toggle} className={s.inspectorControl}>
+    <IconButton className={s.panelToggle} icon={expanded ? "panel-right-close" : "panel-right-open"}
+      label={expanded ? t.close : t.open} aria-expanded={expanded} aria-controls={expanded ? panelId : undefined}
+      data-tools-open={expanded ? undefined : ""} onClick={expanded ? close : reveal}/>
+  </div>;
   return <div ref={workbench} className={s.workbench} data-chat-workbench={chatId}>
-    <div className={s.mobileBar} data-tools-on={explicitTool}>
-      <button ref={toggle} type="button" className={s.action} aria-expanded={explicitTool}
-        aria-controls={panelId} onClick={() => explicitTool ? close() : reveal()}>
-        <Icon name={explicitTool ? "arrow-left" : "layers"} size={17}/>{explicitTool ? t.chat : t.open}
-      </button>
-    </div>
-    <div className={s.grid} data-open={expanded} data-mobile-tools={explicitTool}>
+    {toolbar ? createPortal(control, toolbar) : control}
+    <div ref={layout} className={s.grid} data-open={expanded} data-mobile-tools={expanded}>
       <div className={s.chat} data-chat-pane onClick={event => {
-        if (!explicitTool || !toggle.current?.offsetWidth || !(event.target instanceof Element)
+        if (!expanded || !singlePane() || !(event.target instanceof Element)
           || !event.target.closest('[data-voice-action="end"]')) return;
         // Ending a compact call removes its controls. Hand keyboard focus to the open tool.
         pane.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: event.detail > 0 });
@@ -126,17 +130,13 @@ export function ChatWorkbench({ chatId, children }: { chatId: string; children: 
         }}>
         <div className={s.heading}>
           <h2><Icon name="layers" size={19}/>{t.tools}</h2>
-          <button type="button" className={s.desktopClose} aria-label={t.close} title={t.close} onClick={close}>
-            <Icon name="close" size={17}/>
-          </button>
         </div>
         <nav className={s.modes} aria-label={t.choose}>
           {modes.map(([tool, icon]) => <button type="button" key={tool} data-tool-option={tool} aria-pressed={group === tool}
             onClick={() => open({tool})}><Icon name={icon} size={16}/>{t[tool]}</button>)}
         </nav>
         <div className={s.content}><ToolPanel chatId={chatId} selection={selected} open={open}/></div>
-      </aside> : <button ref={desktopOpen} type="button" className={s.desktopOpen} data-tools-open aria-label={t.open}
-        onClick={reveal}><Icon name="layers" size={17}/>{t.open}</button>}
+      </aside> : null}
     </div>
   </div>;
 }

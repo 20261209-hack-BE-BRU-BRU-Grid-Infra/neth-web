@@ -39,9 +39,8 @@
 .artifacts { display: flex; flex-wrap: wrap; gap: var(--neth-gap-sm); }
 .audio { display: grid; margin-block-start: var(--neth-gap-sm); gap: .3rem; }
 .audio audio { inline-size: 100%; }
-.selector, .form label { display: grid; gap: .4rem; font-weight: 600; }
-.selector select, .form textarea { width: 100%; padding: .65rem .75rem; border-radius: var(--radius-sm); border: 1px solid var(--neth-control-border); background: var(--panel); color: var(--ink); font: inherit; }
-.selector select { min-block-size: var(--neth-control-size); }
+.form label { display: grid; gap: .4rem; font-weight: 600; }
+.form textarea { width: 100%; padding: .65rem .75rem; border-radius: var(--radius-sm); border: 1px solid var(--neth-control-border); background: var(--panel); color: var(--ink); font: inherit; }
 .form textarea { resize: vertical; }
 .form > div { justify-content: flex-end; align-items: center; }
 .form > div p { flex: 1 1 10rem; }

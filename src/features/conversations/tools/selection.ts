@@ -26,7 +26,7 @@ function selection(tool: RoomTool, artifact: unknown, country: unknown, agent: u
 
 export function selectedPanel(query: Pick<URLSearchParams, "get">): PanelSelection {
   const tool = query.get("tool");
-  if (tool === "closed") return { tool };
+  if (tool === null || tool === "closed") return { tool: "closed" };
   const result = selection(parseTool(tool) ?? "artifacts", query.get("artifact"), query.get("country"), query.get("agent"));
   const sourceBrief = query.get("sourceBrief");
   if (result.tool === "canvas" && !result.artifact && sourceBrief && uuid.test(sourceBrief)) result.sourceBrief = sourceBrief.toLowerCase();
