@@ -96,6 +96,6 @@
 
 @media (min-width: 38rem) {
   .summary { row-gap: 1.2rem; }
-  .instrument { width: clamp(8rem, 21vw, 10.6rem); }
+  .instrument { width: min(35cqi, clamp(8rem, 21vw, 10.6rem)); }
   .value div, .caption { font-size: .8rem; }
 }
