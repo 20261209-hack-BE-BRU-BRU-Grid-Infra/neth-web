@@ -1,5 +1,5 @@
 .dashboard, .columns, .aside, .metrics { display: grid; gap: var(--neth-gap-md); min-width: 0; }
-.dashboard { align-content: start; }
+.dashboard { grid-template-columns: minmax(0, 1fr); align-content: start; }
 .toolbar, .heading, .actions, .source, .metadata, .selectLabel {
   display: flex; align-items: center; gap: var(--neth-gap-sm); flex-wrap: wrap;
 }
@@ -14,6 +14,7 @@
 .metric > span { color: var(--muted); }
 .metric strong { display: block; margin-top: var(--neth-gap-sm); color: var(--ink); font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1.1; font-weight: 450; font-variant-numeric: tabular-nums; }
 .metric small { color: var(--muted); font-size: 0.5em; }
+.selectLabel { min-width: 0; max-width: 100%; }
 .selectLabel select {
   background: var(--surface); color: var(--ink); border: 1px solid var(--line);
   border-radius: var(--neth-radius-pill); padding: var(--neth-gap-xs) var(--neth-gap-sm);
@@ -46,7 +47,7 @@
 .flags { display: flex; flex-wrap: wrap; gap: var(--neth-gap-xs); margin-block-start: var(--neth-gap-xs); }
 .sub { display: block; font-size: var(--neth-font-small); margin-top: var(--neth-gap-xs); color: var(--muted); }
 @media (min-width: 38rem) {
-  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 }
 @media (min-width: 72rem) {
   .columns { grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr); align-items: start; }

@@ -1,5 +1,6 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 1rem;
   min-inline-size: 0;
@@ -23,7 +24,7 @@
 .inherited { margin-top: .65rem; flex-wrap: wrap; }
 .inherited strong { color: var(--ink); font-weight: 600; }
 .inherited a { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 1.9rem; min-block-size: 1.9rem; }
-.selector { display: grid; gap: .3rem; inline-size: 100%; }
+.selector { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; inline-size: 100%; min-inline-size: 0; }
 .selector span { color: var(--muted); font-size: .8rem; font-weight: 600; }
 .selector select {
   min-block-size: var(--control);
@@ -45,7 +46,7 @@
   padding: .4rem 0;
 }
 .actions button:hover, .evidence:hover { text-decoration: underline; text-underline-offset: .25em; }
-.results { display: grid; gap: 1rem; border-block-start: .065rem solid var(--line); padding-top: clamp(1.25rem, 3vw, 2rem); min-inline-size: 0; }
+.results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; border-block-start: .065rem solid var(--line); padding-top: clamp(1.25rem, 3vw, 2rem); min-inline-size: 0; }
 .results h2 { font-size: clamp(1.12rem, 2.3vw, 1.5rem); letter-spacing: -.025em; line-height: 1.25; }
 .resultsHead { align-items: center; }
 .resultsHead p { color: var(--muted); margin-top: .25rem; font-size: .89rem; }

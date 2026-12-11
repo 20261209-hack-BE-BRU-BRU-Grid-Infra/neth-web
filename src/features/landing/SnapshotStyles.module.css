@@ -3,6 +3,7 @@
   --face: color-mix(in srgb, var(--photo-base) 76%, #282a29);
   --mark: color-mix(in srgb, var(--photo-muted) 24%, transparent);
   position: relative;
+  container-type: inline-size;
   overflow: hidden;
   isolation: isolate;
   min-width: 0;
@@ -28,7 +29,7 @@
   position: relative;
   grid-row: 1 / span 2;
   grid-column: 2;
-  width: clamp(6.25rem, 15.2vw, 10.6rem);
+  width: min(35cqi, clamp(6.25rem, 15.2vw, 10.6rem));
   aspect-ratio: 1;
   margin: .25rem .14rem .6rem 0;
   display: grid;

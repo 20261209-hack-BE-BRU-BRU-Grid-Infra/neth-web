@@ -34,7 +34,7 @@ button:disabled { cursor: wait; opacity: .7; }
 a,button,input,select { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: .15rem solid var(--accent); outline-offset: .2rem; }
 p,h1,h2,h3,figure { margin: 0; }
-main :is(h1,h2,h3,h4,h5,h6) { overflow-wrap: anywhere; }
+main :is(h1,h2,h3,h4,h5,h6,p,summary) { overflow-wrap: anywhere; }
 ::selection { background: var(--photo-accent); color: var(--photo-button-ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
