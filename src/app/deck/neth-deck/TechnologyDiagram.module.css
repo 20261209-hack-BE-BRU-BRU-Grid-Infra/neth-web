@@ -8,6 +8,31 @@
   pointer-events: none;
   text-align: start;
 }
+.deployment {
+  display: grid; align-items: start; gap: 1.5rem;
+  width: min(100%, 68rem); padding: .5rem; pointer-events: none;
+}
+.lane { min-width: 0; --depth-start: .4rem; --depth-time: 850ms; }
+.lane[data-tech-lane="local"] { --depth-start: 1.4rem; --depth-time: 1100ms; }
+.lane h3 {
+  margin: 0 0 .75rem; padding-block-start: .625rem; border-block-start: .1875rem solid var(--accent);
+  color: var(--ink); font: 700 1rem/1.25 var(--heading-font); text-wrap: balance;
+}
+.lane[data-tech-lane="local"] h3 { border-block-start-style: dashed; }
+.lane .flow { width: 100%; padding: 0; }
+.lane .node { padding: .625rem .75rem; }
+.lane .node strong { font-size: 1rem; }
+.lane .node > span { font-size: .875rem; }
+.lane .node > svg { width: 1.625rem; height: 1.625rem; }
+@container (min-width: 19.5rem) and (max-width: 37.999rem) {
+  .deployment { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .lane { display: grid; grid-template-rows: subgrid; grid-row: span 6; row-gap: 0; }
+  .lane .flow { display: contents; }
+  .lane .node { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; gap: .2rem; }
+  .lane .node > svg { grid-row: auto; }
+  .lane .edge { padding-inline-start: 1.4rem; }
+  .lane .rail { left: .625rem; }
+}
 .node {
   --node-delay: 0ms;
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
@@ -37,7 +62,7 @@ button.node { pointer-events: auto; cursor: pointer; }
 .line { stroke-dasharray: 1; }
 .tip { stroke-linejoin: round; }
 .edge[data-kind="association"] .line { stroke-dasharray: .025 .07; stroke-linecap: round; }
-.edge[data-kind="proposed"] .line { stroke-dasharray: .08 .06; }
+.edge:is([data-kind="proposed"], [data-kind="design"]) .line { stroke-dasharray: .08 .06; }
 .edge[data-kind="proposed"], .edge[data-kind="association"] { color: var(--muted); }
 .edge[data-emphasized="true"] { color: var(--accent); }
 .label { color: inherit; font: 600 .8125rem/1.2 var(--heading-font); }
@@ -46,6 +71,8 @@ button.node { pointer-events: auto; cursor: pointer; }
   background: var(--accent); box-shadow: 0 0 0 .15rem var(--bg); opacity: 0; transform: translate(-50%, -50%);
 }
 @container (min-width: 38rem) {
+  .deployment { gap: clamp(1.5rem, 4cqi, 2.75rem); }
+  .lane .node { min-height: 7.25rem; gap: .3rem; }
   .flow { grid-template-columns: minmax(0, 1fr) clamp(4.75rem, 9cqi, 6.5rem) minmax(0, 1fr) clamp(4.75rem, 9cqi, 6.5rem) minmax(0, 1fr); }
   .node {
     grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: .625rem;
@@ -57,6 +84,7 @@ button.node { pointer-events: auto; cursor: pointer; }
   .label { position: absolute; bottom: calc(50% + .65rem); width: 100%; padding-inline: .15rem; overflow-wrap: anywhere; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
+  .deployment[data-interactive="true"] .lane { animation: depthIn var(--depth-time) ease-out backwards; }
   .flow[data-tech-motion="play"] .node { animation: arrive 420ms var(--stage-ease) var(--node-delay) backwards; }
   .flow[data-tech-motion="play"] .edge[data-kind="operational"] .line { animation: draw 650ms var(--link-ease) var(--edge-delay) backwards; }
   .flow[data-tech-motion="play"] .edge:not([data-kind="operational"]) .rail svg { animation: trace 650ms var(--link-ease) var(--edge-delay) backwards; }
@@ -65,6 +93,7 @@ button.node { pointer-events: auto; cursor: pointer; }
   .flow[data-tech-motion="play"] .packet { animation: travel 600ms var(--stage-ease) calc(var(--edge-delay) + 620ms); }
   .flow[data-tech-motion="play"] .node:focus-visible { animation: none; }
 }
+@keyframes depthIn { from { transform: translateY(var(--depth-start)); } to { transform: translateY(0); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(.625rem) scale(.97); } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes trace { from { clip-path: inset(-100% 100% -100% 0); } to { clip-path: inset(-100% 0 -100% 0); } }

@@ -7,7 +7,14 @@ export type TechnologyStage = {
   body: string;
   nodes: readonly [Node, Node, Node];
   connections: readonly [string, string];
+  deployment?: {
+    cloudLabel: string;
+    localLabel: string;
+    localNodes: readonly [Node, Node, Node];
+    localConnections: readonly [string, string];
+  };
   source?: string;
+  sourceUrl?: string;
 };
 
 type TechnologySection = {
@@ -16,6 +23,7 @@ type TechnologySection = {
 };
 
 export const apertusSource = "https://github.com/swiss-ai/apertus-legal/tree/main/apertus_1";
+const craSource = "https://eur-lex.europa.eu/eli/reg/2024/2847/oj";
 
 export const technologyReplayLabels: Record<DeckLocale, string> = {
   en: "Replay animation",
@@ -42,16 +50,22 @@ export const technologyCopy: Record<DeckLocale, TechnologySection> = {
         connections: ["Ranks records", "Future research"],
       },
       {
-        label: "Azure deployment", title: "Where does the brief run?",
-        body: "Azure Container Registry builds the Docker images. Terraform pins their digests for deployment to Azure Container Apps. The public web app sends requests to private services, which read and write project records in PostgreSQL.",
+        label: "Sovereign AI", title: "Where does the brief run?",
+        body: "The hackathon runs on Azure. In the on-premises design, the company controls access, keys and data. With Apertus installed and market records stored on site, buyers can draft briefs without Wi-Fi or internet. Refreshing sources needs a connection. CRA design priorities include signed updates and vulnerability handling.",
         nodes: [["Container Registry", "Build images"], ["Container Apps", "Run services"], ["PostgreSQL", "Store records"]],
         connections: ["Pinned image", "Read and write"],
+        deployment: {
+          cloudLabel: "Hackathon deployment · Azure", localLabel: "Company-controlled design · on premises",
+          localNodes: [["Workstation", "Local access"], ["Apertus", "On-site inference"], ["Local storage", "Sources and briefs"]],
+          localConnections: ["Ask locally", "Read and save"],
+        },
+        source: "EU Cyber Resilience Act (CRA)", sourceUrl: craSource,
       },
       {
-        label: "AI model", title: "Apertus in the demo",
-        body: "Apertus, the Swiss model from EPFL, ETH Zurich and CSCS, drafted the supplier quotation request in our film. Its publishers document training data and copyright practices under the EU AI Act. Using Apertus in Neth’s live service would require a separate deployment assessment.",
-        nodes: [["Apertus", "Swiss AI"], ["Demo film", "Drafted the request"], ["Live deployment", "Under evaluation"]],
-        connections: ["Drafted text", "Future review"],
+        label: "AI model", title: "Apertus drafts the buyer’s request",
+        body: "Neth uses Apertus, the Swiss model from EPFL, ETH Zurich and CSCS, to draft the supplier quotation request in our film. The buyer asks for a delivered cable price and a lead time. The model’s publishers document training data and copyright practices under the EU AI Act.",
+        nodes: [["Apertus", "Swiss AI"], ["Supplier request", "Price and lead time"], ["Neth film", "On-screen quotation"]],
+        connections: ["Drafts text", "Film excerpt"],
         source: "Apertus model documentation",
       },
     ],
@@ -72,16 +86,22 @@ export const technologyCopy: Record<DeckLocale, TechnologySection> = {
         connections: ["Ordena registros", "En estudio"],
       },
       {
-        label: "Despliegue en Azure", title: "¿Dónde se genera el informe?",
-        body: "Azure Container Registry construye las imágenes de Docker. Terraform fija sus identificadores de contenido para desplegarlas en Azure Container Apps. La aplicación web pública envía las consultas a servicios privados que leen y guardan los registros del proyecto en PostgreSQL.",
+        label: "IA soberana", title: "¿Dónde se genera el informe?",
+        body: "El hackatón usa Azure. En la arquitectura local, la empresa controla los accesos, las claves y los datos. Con Apertus instalado y los datos de mercado guardados en la empresa, se pueden redactar informes sin wifi ni internet. Actualizar las fuentes requiere conexión. El diseño contempla actualizaciones firmadas y gestión de vulnerabilidades según el CRA.",
         nodes: [["Container Registry", "Crea imágenes"], ["Container Apps", "Ejecuta servicios"], ["PostgreSQL", "Guarda registros"]],
         connections: ["Imagen fijada", "Lee y escribe"],
+        deployment: {
+          cloudLabel: "Despliegue del hackatón · Azure", localLabel: "Diseño local · bajo control de la empresa",
+          localNodes: [["Puesto de trabajo", "Acceso local"], ["Apertus", "Inferencia local"], ["Almacén local", "Fuentes e informes"]],
+          localConnections: ["Consulta local", "Lee y guarda"],
+        },
+        source: "Reglamento de Ciberresiliencia de la UE (CRA)", sourceUrl: craSource,
       },
       {
-        label: "Modelo de IA", title: "Apertus en la demostración",
-        body: "Apertus, el modelo suizo de EPFL, ETH Zúrich y CSCS, redactó la solicitud de oferta que aparece en el vídeo. Sus autores documentan los datos de entrenamiento y las prácticas de derechos de autor conforme al Reglamento de IA de la UE. Su uso en el servicio de Neth requiere una evaluación aparte.",
-        nodes: [["Apertus", "Swiss AI"], ["Vídeo de Neth", "Redactó la solicitud"], ["Servicio en línea", "En evaluación"]],
-        connections: ["Redactó el texto", "Revisión futura"],
+        label: "Modelo de IA", title: "Apertus redacta la solicitud de oferta",
+        body: "Neth usa Apertus, el modelo suizo de EPFL, ETH Zúrich y CSCS, para redactar la solicitud de oferta del vídeo. La compradora pide el precio del cable puesto en destino y el plazo de entrega. Los autores del modelo documentan los datos de entrenamiento y las prácticas sobre derechos de autor conforme al Reglamento de IA de la UE.",
+        nodes: [["Apertus", "IA suiza"], ["Solicitud de oferta", "Precio y plazo"], ["Vídeo de Neth", "Cita en pantalla"]],
+        connections: ["Redacta el texto", "Extracto del vídeo"],
         source: "Documentación del modelo Apertus",
       },
     ],
@@ -102,16 +122,22 @@ export const technologyCopy: Record<DeckLocale, TechnologySection> = {
         connections: ["Belege ordnen", "Forschungsidee"],
       },
       {
-        label: "Betrieb in Azure", title: "Wo entsteht der Bericht?",
-        body: "Azure Container Registry baut die Docker-Images. Terraform legt für die Bereitstellung in Azure Container Apps den Digest jedes Images fest. Die öffentliche Webanwendung leitet Anfragen an private Dienste weiter. Diese lesen und speichern die Projektdaten in PostgreSQL.",
+        label: "Souveräne KI", title: "Wo entsteht der Bericht?",
+        body: "Beim Hackathon läuft Neth auf Azure. Im lokalen Entwurf kontrolliert das Unternehmen Zugriffe, Schlüssel und Daten. Mit lokal installiertem Apertus und gespeicherten Marktdaten kann der Einkauf Berichte ohne WLAN oder Internet erstellen. Neue Quelldaten erfordern Internetzugang. Zu den CRA-Entwurfszielen gehören signierte Updates und der Umgang mit Schwachstellen.",
         nodes: [["Container Registry", "Images bauen"], ["Container Apps", "Dienste betreiben"], ["PostgreSQL", "Daten speichern"]],
         connections: ["Fixiertes Image", "Lesen und schreiben"],
+        deployment: {
+          cloudLabel: "Hackathon-Betrieb · Azure", localLabel: "Lokaler Entwurf · unter eigener Kontrolle",
+          localNodes: [["Arbeitsplatz", "Lokaler Zugriff"], ["Apertus", "Lokale Inferenz"], ["Firmenspeicher", "Quellen und Berichte"]],
+          localConnections: ["Lokale Anfrage", "Lesen und sichern"],
+        },
+        source: "EU-Verordnung über Cyberresilienz (CRA)", sourceUrl: craSource,
       },
       {
-        label: "KI-Modell", title: "Apertus im Demofilm",
-        body: "Apertus, das Schweizer Modell von EPFL, ETH Zürich und CSCS, formulierte die Angebotsanfrage im Film. Die Herausgeber dokumentieren Trainingsdaten und den Umgang mit Urheberrechten im Rahmen der EU-KI-Verordnung. Der Einsatz im laufenden Neth-Dienst erfordert eine eigene Bewertung.",
-        nodes: [["Apertus", "Swiss AI"], ["Demofilm", "Anfrage formuliert"], ["Produktivbetrieb", "In Prüfung"]],
-        connections: ["Textentwurf", "Künftige Prüfung"],
+        label: "KI-Modell", title: "Apertus formuliert die Angebotsanfrage",
+        body: "Neth nutzt Apertus, das Schweizer Modell von EPFL, ETH Zürich und CSCS, für die Angebotsanfrage im Film. Der Einkauf fragt nach dem Kabelpreis frei Lieferort und der Lieferzeit. Die Herausgeber dokumentieren Trainingsdaten und den Umgang mit Urheberrechten im Rahmen der EU-KI-Verordnung.",
+        nodes: [["Apertus", "Schweizer KI"], ["Angebotsanfrage", "Preis und Lieferzeit"], ["Neth-Film", "Zitat im Bild"]],
+        connections: ["Textentwurf", "Filmauszug"],
         source: "Modelldokumentation zu Apertus",
       },
     ],
@@ -132,16 +158,22 @@ export const technologyCopy: Record<DeckLocale, TechnologySection> = {
         connections: ["Trie les sources", "Piste de recherche"],
       },
       {
-        label: "Déploiement Azure", title: "Où Neth produit-il la note ?",
-        body: "Azure Container Registry construit les images Docker. Terraform fixe l’empreinte de chaque image à déployer dans Azure Container Apps. L’application web publique transmet les demandes à des services privés qui consultent et enregistrent les données du projet dans PostgreSQL.",
+        label: "IA souveraine", title: "Où Neth produit-il la note ?",
+        body: "Pour le hackathon, Neth tourne sur Azure. Dans l’architecture sur site, l’entreprise contrôle les accès, les clés et les données. Avec Apertus installé et les données de marché stockées sur place, l’acheteur peut rédiger une note sans Wi-Fi ni internet. Actualiser les sources exige une connexion. Le CRA guide la conception des mises à jour signées et la gestion des vulnérabilités.",
         nodes: [["Container Registry", "Crée les images"], ["Container Apps", "Héberge les services"], ["PostgreSQL", "Stocke les données"]],
         connections: ["Image épinglée", "Lit et écrit"],
+        deployment: {
+          cloudLabel: "Déploiement du hackathon · Azure", localLabel: "Architecture sur site · contrôlée par l’entreprise",
+          localNodes: [["Poste de travail", "Accès local"], ["Apertus", "Inférence locale"], ["Stockage local", "Sources et notes"]],
+          localConnections: ["Requête locale", "Lit et enregistre"],
+        },
+        source: "Règlement européen sur la cyberrésilience (CRA)", sourceUrl: craSource,
       },
       {
-        label: "Modèle d’IA", title: "Apertus dans la démonstration",
-        body: "Apertus, le modèle suisse de l’EPFL, de l’ETH Zurich et du CSCS, a rédigé la demande de devis du film. Ses éditeurs documentent les données d’entraînement et leurs pratiques en matière de droits d’auteur au titre du règlement européen sur l’IA. Son utilisation dans le service de Neth nécessite une évaluation distincte.",
-        nodes: [["Apertus", "Swiss AI"], ["Film de Neth", "Demande de devis"], ["Mise en service", "À l’étude"]],
-        connections: ["Texte rédigé", "Examen à venir"],
+        label: "Modèle d’IA", title: "Apertus rédige la demande de devis",
+        body: "Neth utilise Apertus, le modèle suisse de l’EPFL, de l’ETH Zurich et du CSCS, pour rédiger la demande de devis du film. L’acheteur demande le prix du câble livré et le délai de livraison. Les éditeurs documentent les données d’entraînement et leurs pratiques en matière de droit d’auteur au titre du règlement européen sur l’IA.",
+        nodes: [["Apertus", "IA suisse"], ["Demande de devis", "Prix et délai"], ["Film de Neth", "Citation à l’écran"]],
+        connections: ["Rédige le texte", "Extrait du film"],
         source: "Documentation du modèle Apertus",
       },
     ],
@@ -162,16 +194,22 @@ export const technologyCopy: Record<DeckLocale, TechnologySection> = {
         connections: ["Ordina le fonti", "Ricerca futura"],
       },
       {
-        label: "Distribuzione su Azure", title: "Dove viene preparato il rapporto?",
-        body: "Azure Container Registry crea le immagini Docker. Terraform ne fissa i digest per la distribuzione in Azure Container Apps. L’applicazione web pubblica inoltra le richieste ai servizi privati che leggono e scrivono i dati del progetto in PostgreSQL.",
+        label: "IA sovrana", title: "Dove viene preparato il rapporto?",
+        body: "Per l’hackathon Neth gira su Azure. Nell’architettura in sede l’azienda controlla accessi, chiavi e dati. Con Apertus installato e i dati di mercato conservati in sede, chi acquista può redigere un rapporto senza Wi-Fi né internet. Per aggiornare le fonti serve una connessione. Il progetto tiene conto del CRA per gli aggiornamenti firmati e la gestione delle vulnerabilità.",
         nodes: [["Container Registry", "Crea le immagini"], ["Container Apps", "Esegue i servizi"], ["PostgreSQL", "Conserva i dati"]],
         connections: ["Digest fissato", "Legge e scrive"],
+        deployment: {
+          cloudLabel: "Ambiente dell’hackathon · Azure", localLabel: "Architettura in sede · sotto il controllo dell’azienda",
+          localNodes: [["Postazione", "Accesso locale"], ["Apertus", "Inferenza locale"], ["Archivio locale", "Fonti e rapporti"]],
+          localConnections: ["Richiesta locale", "Legge e salva"],
+        },
+        source: "Regolamento UE sulla ciberresilienza (CRA)", sourceUrl: craSource,
       },
       {
-        label: "Modello di IA", title: "Apertus nella dimostrazione",
-        body: "Apertus, il modello svizzero di EPFL, ETH Zurigo e CSCS, ha redatto la richiesta di preventivo nel filmato. Gli autori documentano i dati di addestramento e le pratiche sul diritto d’autore ai sensi del regolamento europeo sull’IA. L’impiego nel servizio di Neth richiede una valutazione separata.",
-        nodes: [["Apertus", "Swiss AI"], ["Filmato di Neth", "Testo della richiesta"], ["Servizio in rete", "In valutazione"]],
-        connections: ["Testo redatto", "Verifica futura"],
+        label: "Modello di IA", title: "Apertus redige la richiesta di preventivo",
+        body: "Neth usa Apertus, il modello svizzero di EPFL, ETH Zurigo e CSCS, per redigere la richiesta di preventivo del filmato. L’acquirente chiede il prezzo del cavo comprensivo di consegna e i tempi di fornitura. Gli autori documentano i dati di addestramento e le pratiche sul diritto d’autore ai sensi del regolamento europeo sull’IA.",
+        nodes: [["Apertus", "IA svizzera"], ["Richiesta di preventivo", "Prezzo e tempi"], ["Filmato di Neth", "Citazione sullo schermo"]],
+        connections: ["Redige il testo", "Estratto del filmato"],
         source: "Documentazione del modello Apertus",
       },
     ],

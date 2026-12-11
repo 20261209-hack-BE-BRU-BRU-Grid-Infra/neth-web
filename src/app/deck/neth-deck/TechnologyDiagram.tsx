@@ -7,15 +7,15 @@ const icons: readonly (readonly IconName[])[] = [
   ["network", "settings", "folder"],
   ["evidence", "search", "network"],
   ["layers", "grid", "folder"],
-  ["globe", "play", "clipboard"],
+  ["globe", "clipboard", "play"],
 ];
 
-type ConnectionKind = "operational" | "association" | "proposed";
+type ConnectionKind = "operational" | "association" | "proposed" | "design";
 const connections: readonly (readonly [ConnectionKind, ConnectionKind])[] = [
   ["operational", "association"],
   ["operational", "proposed"],
   ["operational", "operational"],
-  ["operational", "proposed"],
+  ["operational", "operational"],
 ];
 
 function Connection({ kind, index, label, id, emphasized }: {
@@ -35,20 +35,27 @@ function Connection({ kind, index, label, id, emphasized }: {
   </span>;
 }
 
-export function TechnologyDiagram({ stage, step, interactive }: { stage: TechnologyStage; step: number; interactive: boolean }) {
+type FlowProps = {
+  nodes: TechnologyStage["nodes"];
+  labels: TechnologyStage["connections"];
+  icons: readonly IconName[];
+  kinds: readonly [ConnectionKind, ConnectionKind];
+  interactive: boolean;
+};
+
+function TechnologyFlow({ nodes, labels, icons, kinds, interactive }: FlowProps) {
   const id = useId();
   const [focused, setFocused] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const active = focused ?? selected;
   const edgeId = (index: number) => `${id}-link-${index}`;
-  const kinds = connections[step];
   return <div className={styles.flow} data-tech-motion={interactive ? "play" : "static"}>
-    {stage.nodes.map(([title, detail], index) => {
+    {nodes.map(([title, detail], index) => {
       const attrs = {
         className: styles.node, "data-tech-node": index + 1, "data-emphasized": active === index,
         "data-planned": kinds[index - 1] === "proposed",
       };
-      const content = <><Icon name={icons[step][index]} size="2.25rem" /><strong>{title}</strong><span>{detail}</span></>;
+      const content = <><Icon name={icons[index]} size="2.25rem" /><strong>{title}</strong><span>{detail}</span></>;
       const adjacent = [index - 1, index].filter(i => i >= 0 && i < kinds.length).map(edgeId);
       return <Fragment key={title}>
         {interactive
@@ -57,8 +64,27 @@ export function TechnologyDiagram({ stage, step, interactive }: { stage: Technol
               onClick={() => setSelected(value => value === index ? null : index)}>{content}</button>
           : <span {...attrs}>{content}</span>}
         {index < kinds.length && <Connection kind={kinds[index]} index={index} id={edgeId(index)}
-          label={stage.connections[index]} emphasized={active === index || active === index + 1} />}
+          label={labels[index]} emphasized={active === index || active === index + 1} />}
       </Fragment>;
     })}
+  </div>;
+}
+
+export function TechnologyDiagram({ stage, step, interactive }: { stage: TechnologyStage; step: number; interactive: boolean }) {
+  const id = useId();
+  const primary = <TechnologyFlow nodes={stage.nodes} labels={stage.connections} icons={icons[step]}
+    kinds={connections[step]} interactive={interactive} />;
+  const deployment = stage.deployment;
+  if (!deployment) return primary;
+  return <div className={styles.deployment} data-tech-deployment data-interactive={interactive}>
+    <section className={styles.lane} aria-labelledby={`${id}-azure`} data-tech-lane="azure">
+      <h3 id={`${id}-azure`}>{deployment.cloudLabel}</h3>
+      {primary}
+    </section>
+    <section className={styles.lane} aria-labelledby={`${id}-local`} data-tech-lane="local">
+      <h3 id={`${id}-local`}>{deployment.localLabel}</h3>
+      <TechnologyFlow nodes={deployment.localNodes} labels={deployment.localConnections}
+        icons={["grid", "spark", "folder"]} kinds={["design", "design"]} interactive={interactive} />
+    </section>
   </div>;
 }

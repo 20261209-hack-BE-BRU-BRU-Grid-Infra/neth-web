@@ -4,14 +4,38 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { LOCALES } from "@/features/preferences/locale";
 import { ArchitectureStage } from "./ArchitectureStage";
 import { architectureSection, kinds } from "./story";
-import { technologyCopy, technologyReplayLabels } from "./technologyCopy";
+import { apertusSource, technologyCopy, technologyReplayLabels } from "./technologyCopy";
 
 const diagrams = [
   ["tools", ["operational", "association"]],
   ["retrieval", ["operational", "proposed"]],
   ["deployment", ["operational", "operational"]],
-  ["apertus", ["operational", "proposed"]],
+  ["apertus", ["operational", "operational"]],
 ] as const;
+
+function assertFlow(markup: string, labels: readonly string[], kinds: readonly string[], interactive: boolean) {
+  const nodes = [...markup.matchAll(/<(\w+)\b[^>]*\bdata-tech-node="(\d+)"[^>]*>/g)];
+  assert.deepEqual(nodes.map(node => node[2]), ["1", "2", "3"]);
+  const connections = [...markup.matchAll(/<[^>]*\bdata-tech-connection="(\d+)"[^>]*>/g)];
+  assert.deepEqual(connections.map(link => link[1]), ["1", "2"]);
+  const labelTags = [...markup.matchAll(/<[^>]+\bdata-tech-label\b[^>]*>([^<]*)</g)];
+  assert.deepEqual(labelTags.map(tag => tag[1]), labels.map(label => renderToStaticMarkup(<>{label}</>)));
+  for (const [index, link] of connections.entries()) assert.ok(link[0].includes(`data-kind="${kinds[index]}"`));
+
+  for (const [index, node] of nodes.entries()) {
+    assert.equal(node[1], interactive ? "button" : "span");
+    if (interactive) {
+      assert.match(node[0], /aria-pressed="false"/);
+      const describedBy = node[0].match(/aria-describedby="([^"]+)"/)?.[1].split(" ");
+      const adjacentIds = labelTags.slice(Math.max(index - 1, 0), index + 1).map(tag => {
+        const id = tag[0].match(/\bid="([^"]+)"/)?.[1];
+        assert.ok(id);
+        return id;
+      });
+      assert.deepEqual(describedBy, adjacentIds);
+    }
+  }
+}
 
 for (const locale of LOCALES) {
   test(`technology slides expose named connections and a static print diagram in ${locale}`, () => {
@@ -37,15 +61,38 @@ for (const locale of LOCALES) {
       assert.doesNotMatch(print, /data-tech-replay\b/);
 
       for (const markup of [screen, print]) {
-        const nodes = [...markup.matchAll(/\bdata-tech-node="(\d+)"/g)];
-        assert.deepEqual(nodes.map(match => match[1]), ["1", "2", "3"]);
-        const connections = [...markup.matchAll(/<[^>]*\bdata-tech-connection="(\d+)"[^>]*>/g)];
-        assert.deepEqual(connections.map(match => match[1]), ["1", "2"]);
-        for (const [i, label] of stage.connections.entries()) {
-          assert.ok(label.trim());
-          assert.ok(markup.includes(renderToStaticMarkup(<>{label}</>)));
-          assert.ok(connections[i][0].includes(`data-kind="${connectionKinds[i]}"`));
+        if (kind !== "deployment") {
+          assertFlow(markup, stage.connections, connectionKinds, markup === screen);
+          if (kind === "apertus") assert.ok(markup.includes(`href="${apertusSource}"`));
+          continue;
         }
+
+        assert.match(markup, /data-tech-deployment\b/);
+        assert.match(markup, /href="https:\/\/eur-lex\.europa\.eu\/eli\/reg\/2024\/2847\/oj"/);
+        const deployment = stage.deployment;
+        assert.ok(deployment);
+        assert.notEqual(deployment.cloudLabel, deployment.localLabel);
+        const lanes = [...markup.matchAll(/<section\b[^>]*\bdata-tech-lane="(\w+)"[^>]*>[\s\S]*?<\/section>/g)];
+        assert.deepEqual(lanes.map(lane => lane[1]), ["azure", "local"]);
+        const laneContent = [
+          [deployment.cloudLabel, stage.nodes],
+          [deployment.localLabel, deployment.localNodes],
+        ] as const;
+        for (const [i, [title, nodes]] of laneContent.entries()) {
+          const lane = lanes[i][0];
+          const heading = lane.match(/<h3\b[^>]*\bid="([^"]+)"[^>]*>([^<]*)<\/h3>/);
+          assert.ok(heading);
+          assert.equal(heading[2], renderToStaticMarkup(<>{title}</>));
+          assert.ok(lane.slice(0, lane.indexOf(">")).includes(`aria-labelledby="${heading[1]}"`));
+          for (const [name, detail] of nodes) {
+            assert.ok(lane.includes(renderToStaticMarkup(<strong>{name}</strong>)));
+            assert.ok(lane.includes(renderToStaticMarkup(<span>{detail}</span>)));
+          }
+        }
+        assertFlow(lanes[0][0], stage.connections, connectionKinds, markup === screen);
+        assertFlow(lanes[1][0], deployment.localConnections, ["design", "design"], markup === screen);
+        if (markup === screen) assert.equal([...lanes[0][0].matchAll(/\bdata-tech-packet\b/g)].length, 2);
+        assert.doesNotMatch(lanes[1][0], /\bdata-tech-packet\b/);
       }
     }
   });

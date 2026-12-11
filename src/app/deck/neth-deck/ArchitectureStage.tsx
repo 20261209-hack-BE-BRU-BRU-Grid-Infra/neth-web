@@ -8,7 +8,11 @@ import { apertusSource, technologyCopy, technologyReplayLabels, type TechnologyS
 import { TechnologyDiagram } from "./TechnologyDiagram";
 import styles from "./ArchitectureStage.module.css";
 
-type Notes = Pick<TechnologyStage, "title" | "body" | "label" | "source">;
+type Notes = Pick<TechnologyStage, "title" | "body" | "label" | "source" | "sourceUrl">;
+
+function describeFlow(nodes: TechnologyStage["nodes"], connections: TechnologyStage["connections"]) {
+  return nodes.flatMap((node, i) => [node.join(", "), connections[i]].filter(Boolean)).join(". ");
+}
 
 function Explanation({ stages, step, modelTitle }: { stages: readonly Notes[]; step: number; modelTitle?: string }) {
   const [panel, setPanel] = useState({ step, animate: false });
@@ -25,7 +29,7 @@ function Explanation({ stages, step, modelTitle }: { stages: readonly Notes[]; s
       data-phase={step !== panel.step ? "leaving" : panel.animate ? "entering" : "still"}>
       <p>{copy.label}</p><h2>{copy.title}</h2><p className={styles.body}>{copy.body}</p>
       {panel.step === 2 && modelTitle && <a className={styles.source} href={`#${kinds.indexOf("apertus") + 1}`}>{modelTitle}</a>}
-      {copy.source && <a className={styles.source} href={apertusSource} target="_blank" rel="noopener noreferrer">{copy.source}</a>}
+      {copy.source && <a className={styles.source} href={copy.sourceUrl ?? apertusSource} target="_blank" rel="noopener noreferrer">{copy.source}</a>}
     </div>
   </aside>;
 }
@@ -66,8 +70,11 @@ export function ArchitectureStage({ locale, index, section, onNavigate, controls
   const [replay, setReplay] = useState(0);
   const content = section.technology ? technologyCopy[locale] : copy;
   const technology = section.technology && technologyCopy[locale].stages[step];
-  const description = technology ? technology.nodes.flatMap((node, i) =>
-    [node.join(", "), technology.connections[i]].filter(Boolean)).join(". ") : copy.diagram;
+  let description = technology ? describeFlow(technology.nodes, technology.connections) : copy.diagram;
+  if (technology && technology.deployment) {
+    const { cloudLabel, localLabel, localNodes, localConnections } = technology.deployment;
+    description = [cloudLabel, description, localLabel, describeFlow(localNodes, localConnections)].join(". ");
+  }
   const renderDiagram = (print: boolean) => technology
     ? <TechnologyDiagram key={`${locale}-${step}-${replay}`} stage={technology} step={step} interactive={!print} />
     : <ArchitectureDiagram step={step} labels={copy.badges} classifierLabels={copy.classifierLabels} print={print} />;
