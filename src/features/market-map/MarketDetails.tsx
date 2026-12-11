@@ -11,6 +11,7 @@ import { Quality } from "../market/Quality";
 import type { Locale } from "../preferences/locale";
 import type { WorkspaceCustomer } from "../scope/types";
 import { mapCopy } from "./copy";
+import { GlobalCopperBenchmark } from "./GlobalCopperBenchmark";
 import { changeFromLastMonth, countrySignals, latestMarketReadings } from "./mapModel";
 import styles from "./Map.module.css";
 
@@ -73,6 +74,7 @@ export function WorldActivity({ markets, pending, unavailable, locale, select }:
   const c = mapCopy[locale];
   const readings = latestMarketReadings(markets);
   return <>
+    <GlobalCopperBenchmark locale={locale}/>
     <h4 className={styles.subheading}>{c.latest}</h4>
     {pending && <p role="status" className={styles.note}>{c.checking}</p>}
     {unavailable && <p className={styles.note}>{marketCopy[locale].partial}</p>}
