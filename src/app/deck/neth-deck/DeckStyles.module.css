@@ -123,13 +123,13 @@
 .photo a, .evidence a, .videoInfo a { color: inherit; text-underline-offset: .15em; }
 .listPanel { display: grid; gap: .75rem; }
 .listPanel .photo img { aspect-ratio: 3.4; object-position: center 47%; }
-.points, .diagram {
+.points {
   padding: 0;
   margin: 0;
   list-style: none;
 }
 .points { display: grid; gap: .5rem; }
-.points li, .diagram li, .evidence, .video {
+.points li, .evidence, .video {
   color: var(--ink);
   border: .0625rem solid var(--line);
   border-radius: 1.2rem;
@@ -139,25 +139,6 @@
   padding: 1.05rem 1.2rem;
   font-size: clamp(.95rem, 1.3vw, 1.2rem);
   line-height: 1.45;
-}
-.diagram {
-  display: grid;
-  align-content: center;
-  gap: 1.5rem;
-  padding: 1.25rem;
-  border: .0625rem solid var(--line);
-  border-radius: 1.5rem;
-  background: radial-gradient(ellipse at 50% 50%, var(--glow), transparent 75%), var(--surface);
-}
-.diagram li { position: relative; padding: .8rem; text-align: center; font-size: 1.15rem; }
-.diagram li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: calc(100% + .0625rem);
-  left: 50%;
-  width: .0625rem;
-  height: 1.5rem;
-  background: var(--accent);
 }
 .evidence { padding: clamp(1.4rem, 4vw, 3rem); }
 .evidence strong {
@@ -190,8 +171,8 @@
 .demoMedia .playButton { margin: 0; }
 .cta, .playButton { margin-top: var(--unit); border-color: var(--accent); font-weight: 650; }
 .navigation { border-top: .0625rem solid var(--line); padding-block-start: .75rem; }
-.pips { display: flex; align-items: center; flex: 1; }
-.pips button { position: relative; border: 0; padding: 0; width: clamp(1.2rem, 4vw, 2.75rem); height: 2.75rem; background: transparent; cursor: pointer; }
+.pips { display: flex; flex-wrap: wrap; align-items: center; flex: 1 1 100%; min-width: 0; }
+.pips button { position: relative; flex: 0 0 2.75rem; border: 0; padding: 0; width: 2.75rem; height: 2.75rem; background: transparent; cursor: pointer; }
 .pips button::before { content: ""; position: absolute; left: .15rem; right: .15rem; top: 50%; height: .24rem; border-radius: var(--pill); background: var(--muted); opacity: .45; }
 .pips button[aria-current="step"]::before { background: var(--accent); opacity: 1; }
 .position { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
@@ -200,6 +181,12 @@
 .error { margin: 0 auto; color: var(--ink); }
 @media (min-width: 55rem) {
   .slide { grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: clamp(2rem, 5vw, 6rem); }
+  .slide:is([data-layout="market"], [data-layout="brief"]) { grid-template-columns: minmax(0,.6fr) minmax(0,1.2fr); gap: clamp(1.5rem, 3vw, 3rem); }
+  .slide:is([data-layout="market"], [data-layout="brief"]) h1 { font-size: clamp(2.15rem, 3.8vw, 4.5rem); }
+  .pips { flex: 1; }
   .bar, .navigation { gap: .75rem; }
-  .diagram { padding: 2rem; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .slide[data-layout="story"] .text { animation: describeStep .22s ease-out; }
+}
+@keyframes describeStep { from { opacity: .55; transform: translateY(.3rem); } to { opacity: 1; transform: translateY(0); } }

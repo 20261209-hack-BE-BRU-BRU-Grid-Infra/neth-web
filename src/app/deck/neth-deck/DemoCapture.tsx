@@ -15,9 +15,13 @@ const captureCopy = {
 
 const capture = { src: "/deck/market-evidence.png", width: 1276, height: 830 } as const;
 
-export function DemoCapture({ locale }: { locale: DeckLocale }) {
+export function DemoCapture({ locale, print = false }: { locale: DeckLocale; print?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const copy = captureCopy[locale];
+  if (print) return <figure className={styles.capture}>
+    <Image {...capture} alt="" sizes="45vw" />
+    <figcaption>{copy.caption}</figcaption>
+  </figure>;
   return (
     <figure className={styles.capture}>
       <button type="button" className={styles.captureButton} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>

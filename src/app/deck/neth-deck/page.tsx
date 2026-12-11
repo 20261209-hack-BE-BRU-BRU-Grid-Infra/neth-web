@@ -3,6 +3,6 @@ import { PitchDeck } from "./PitchDeck";
 
 export const metadata: Metadata = { title: "Neth · Market intelligence" };
 
-export default function DeckPage() {
-  return <PitchDeck />;
+export default async function DeckPage({ searchParams }: { searchParams: Promise<{ print?: string }> }) {
+  return <PitchDeck print={(await searchParams).print === "1"} />;
 }

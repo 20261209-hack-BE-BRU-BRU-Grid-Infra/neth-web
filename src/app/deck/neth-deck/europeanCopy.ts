@@ -19,7 +19,6 @@ export const europeanCopy = {
       "Welche Quellen liefern Hinweise für unseren Kabeleinkauf?",
       "Was sollte ich vor dem Gespräch mit einem Regelreserveanbieter wissen?",
     ],
-    stages: ["Öffentliche Quelle", "Beleg", "Einordnung", "Fachliche Prüfung"],
     checks: [
       "Für jede Aussage die Quelle und das Veröffentlichungsdatum prüfen.",
       "Beobachtungen und Prognosen klar kennzeichnen.",
@@ -73,7 +72,6 @@ export const europeanCopy = {
       "Quelles sources peuvent éclairer nos achats de câbles ?",
       "Que dois-je savoir avant de rencontrer un fournisseur de services d’équilibrage ?",
     ],
-    stages: ["Source publique", "Élément factuel", "Interprétation", "Revue par l’équipe"],
     checks: [
       "Vérifier la source et la date de publication de chaque affirmation.",
       "Distinguer les constats des prévisions.",
@@ -127,7 +125,6 @@ export const europeanCopy = {
       "Quali fonti possono orientare l’acquisto dei cavi?",
       "Che cosa devo sapere prima di incontrare un fornitore di servizi di bilanciamento?",
     ],
-    stages: ["Fonte pubblica", "Riscontro", "Interpretazione", "Verifica del team"],
     checks: [
       "Verificare la fonte e la data di pubblicazione di ogni affermazione.",
       "Distinguere i fatti osservati dalle previsioni.",

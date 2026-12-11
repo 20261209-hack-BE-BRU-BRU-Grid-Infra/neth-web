@@ -12,7 +12,6 @@ const en = {
     "Which sources could inform our next cable purchase?",
     "What should I know before meeting a balancing service provider?",
   ],
-  stages: ["Public source", "Dated evidence", "Interpretation", "Team review"],
   checks: [
     "Check the source and publication date of each claim.",
     "Label observations and predictions separately.",
@@ -39,7 +38,6 @@ const es = {
     "¿Qué fuentes pueden orientar nuestra próxima compra de cables?",
     "¿Qué debo saber antes de reunirme con un proveedor de servicios de balance?",
   ],
-  stages: ["Fuente pública", "Evidencia fechada", "Interpretación", "Revisión del equipo"],
   checks: [
     "Comprobar la fuente y la fecha de publicación de cada afirmación.",
     "Identificar las observaciones y las predicciones.",
