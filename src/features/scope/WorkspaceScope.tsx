@@ -76,7 +76,8 @@ export function WorkspaceScopeProvider({ children }: { children: ReactNode }) {
     scopeHref(target, customerId ?? selector, projectId ?? projectSelector, params),
   [customerId, selector, projectId, projectSelector]);
   function navigate(customer: string | null, project: string | null) {
-    const next = scopeHref(collectionPath(path), customer, project);
+    const inChatLibrary = path === "/workspace/chat" && query.get("view") === "library";
+    const next = scopeHref(collectionPath(path), customer, project, inChatLibrary ? { view: "library" } : {});
     if (next === window.location.pathname + window.location.search) return;
     access.active = false;
     setSwitchingFrom(location);

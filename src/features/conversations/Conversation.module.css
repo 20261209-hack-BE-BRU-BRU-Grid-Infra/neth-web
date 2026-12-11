@@ -1,8 +1,18 @@
 .page {
+  --chat-room-height: calc(100dvh - var(--tool-height) - 3.65rem - env(safe-area-inset-bottom, 0px));
   display: grid;
   inline-size: 100%;
   min-inline-size: 0;
   gap: var(--neth-gap-md);
+}
+.page[data-library="true"] { padding: var(--neth-panel-padding); }
+.page::selection, .page *::selection { color: light-dark(#152136, #fff); background: light-dark(#c9d6e8, #4b596d); }
+.page:has(> .context):has(> [data-neth-chat]) { --chat-room-height: calc(100dvh - var(--tool-height) - 12rem); }
+.page > .context, .page > .notice, .page > .noticeBar { padding-inline: 1rem; }
+.page[data-library="true"] > .context { padding-inline: 0; }
+@media (min-width: 58rem) {
+  .page { --chat-room-height: calc(100dvh - var(--tool-height)); }
+  .page:has(> .context):has(> [data-neth-chat]) { --chat-room-height: calc(100dvh - var(--tool-height) - 6rem); }
 }
 .context, .path, .links {
   display: flex;

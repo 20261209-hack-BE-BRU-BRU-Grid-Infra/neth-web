@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Button } from "neth-web-ui-components";
+import { Button, Select } from "neth-web-ui-components";
 import type { Locale } from "@/features/preferences/locale";
 import { validWorkspaceTitle } from "@/features/scope/selection";
 import { chatCatalogCopy } from "./copy";
@@ -39,7 +39,6 @@ export function CreateChat({ id, locale, folders, initialFolder, onCreate, onClo
     setFailed(false);
     try {
       await onCreate(name.trim(), validFolder || null);
-      onClose();
     } catch {
       setFailed(true);
     } finally {
@@ -55,12 +54,10 @@ export function CreateChat({ id, locale, folders, initialFolder, onCreate, onClo
         aria-describedby={showNameError ? nameErrorId : undefined}
         required disabled={busy} autoComplete="off"/>
     </label>
-    <label className={styles.field}>{copy.folder}
-      <select className={styles.select} value={validFolder} onChange={event => setFolder(event.target.value)} disabled={busy}>
-        <option value="">{copy.noFolder}</option>
-        {folders.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}
-      </select>
-    </label>
+    <div className={styles.field}>
+      <Select label={copy.folder} caption={copy.folder} value={validFolder} onChange={setFolder} disabled={busy}
+        options={[{ value: "", label: copy.noFolder }, ...folders.map(item => ({ value: item.id, label: item.name }))]}/>
+    </div>
     <div className={styles.actions}>
       <Button type="submit" disabled={!nameValid || busy}>{busy ? copy.creating : copy.create}</Button>
       <Button variant="ghost" disabled={busy} onClick={onClose}>{copy.cancel}</Button>

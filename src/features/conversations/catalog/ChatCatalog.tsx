@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
-import { Button, Icon } from "neth-web-ui-components";
+import { useEffect, useId, useRef, useState } from "react";
+import { Button, Icon, Select } from "neth-web-ui-components";
 import type { Locale } from "@/features/preferences/locale";
 import { CreateChat } from "./CreateChat";
 import { chatCatalogCopy } from "./copy";
@@ -19,6 +19,8 @@ export type ChatCatalogProps = {
   folders: readonly NamedItem[];
   chats: readonly CatalogChat[];
   canCreate: boolean;
+  creating: boolean;
+  onCreatingChange: (open: boolean) => void;
   onSelectProject: (id: string) => void;
   onCreate: (name: string, folderId: string | null) => Promise<void>;
 };
@@ -30,12 +32,19 @@ export function ChatCatalog(props: ChatCatalogProps) {
   return <ProjectLibrary key={JSON.stringify([props.customerId, props.projectId])} {...props}/>;
 }
 
-function ProjectLibrary({ locale, customerId, projectId, projects, folders, chats, canCreate, onSelectProject, onCreate }: ChatCatalogProps) {
+function ProjectLibrary({ locale, customerId, projectId, projects, folders, chats, canCreate, creating, onCreatingChange, onSelectProject, onCreate }: ChatCatalogProps) {
   const copy = chatCatalogCopy[locale];
   const sectionId = useId();
   const [query, setQuery] = useState("");
   const [folder, setFolder] = useState("");
-  const [creating, setCreating] = useState(false);
+  const restoreFocus = useRef(false);
+  useEffect(() => {
+    if (!creating && restoreFocus.current) {
+      restoreFocus.current = false;
+      document.getElementById(sectionId + "-new")?.focus();
+    }
+  }, [creating, sectionId]);
+  const folderOptions = folders.map(item => ({ value: item.id, label: item.name }));
   const folderNames = new Map(folders.map(item => [item.id, item.name]));
   const filter = folder === unfiled || folderNames.has(folder) ? folder : "";
   const match = query.trim().normalize("NFC").toLocaleLowerCase(locale);
@@ -49,26 +58,21 @@ function ProjectLibrary({ locale, customerId, projectId, projects, folders, chat
   return <section className={styles.catalog} aria-labelledby={sectionId}>
     <header className={styles.header}>
       <h2 id={sectionId}>{copy.title}</h2>
-      {canCreate && projectId && <Button variant="secondary" aria-expanded={creating}
-        aria-controls={creating ? sectionId + "-create" : undefined} onClick={() => setCreating(true)} disabled={creating}>
+      {canCreate && projectId && <Button id={sectionId + "-new"} variant="secondary" aria-expanded={creating}
+        aria-controls={creating ? sectionId + "-create" : undefined} onClick={() => onCreatingChange(true)} disabled={creating}>
         <Icon name="plus"/>{copy.newChat}
       </Button>}
     </header>
     <div className={styles.tools}>
-      <label className={styles.field}>{copy.project}
-        <select className={styles.select} value={projectId ?? ""} onChange={event => onSelectProject(event.target.value)}>
-          {!projectId && <option value="" disabled>{copy.selectProject}</option>}
-          {projects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select>
-      </label>
+      <div className={styles.field}>
+        <Select label={copy.project} caption={copy.project} value={projectId ?? ""} placeholder={copy.selectProject}
+          options={projects.map(item => ({ value: item.id, label: item.name }))} onChange={onSelectProject}/>
+      </div>
       {projectId && <>
-        <label className={styles.field}>{copy.folder}
-          <select className={styles.select} value={filter} onChange={event => setFolder(event.target.value)}>
-            <option value="">{copy.allFolders}</option>
-            <option value={unfiled}>{copy.noFolder}</option>
-            {folders.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
-        </label>
+        <div className={styles.field}>
+          <Select label={copy.folder} caption={copy.folder} value={filter} onChange={setFolder}
+            options={[{ value: "", label: copy.allFolders }, { value: unfiled, label: copy.noFolder }, ...folderOptions]}/>
+        </div>
         <label className={styles.field}>{copy.search}
           <span className={styles.searchBox}><Icon name="search"/>
             <input type="search" value={query} onChange={event => setQuery(event.target.value)}/>
@@ -77,7 +81,10 @@ function ProjectLibrary({ locale, customerId, projectId, projects, folders, chat
       </>}
     </div>
     {creating && canCreate && projectId && <CreateChat id={sectionId + "-create"} locale={locale} folders={folders}
-      initialFolder={folderNames.has(filter) ? filter : ""} onCreate={onCreate} onClose={() => setCreating(false)}/>}
+      initialFolder={folderNames.has(filter) ? filter : ""} onCreate={onCreate} onClose={() => {
+        restoreFocus.current = true;
+        onCreatingChange(false);
+      }}/>}
     {projectId && (filtered.length ? <ul className={styles.list}>
       {filtered.map(chat => {
         const timestamp = chat.updatedAt ? Date.parse(chat.updatedAt) : NaN;
