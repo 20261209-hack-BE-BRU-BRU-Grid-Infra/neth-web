@@ -68,7 +68,7 @@ for (const locale of LOCALES) {
         }
 
         assert.match(markup, /data-tech-deployment\b/);
-        assert.match(markup, /href="https:\/\/eur-lex\.europa\.eu\/eli\/reg\/2024\/2847\/oj"/);
+        assert.ok(markup.includes(`href="https://digital-strategy.ec.europa.eu/${locale}/policies/cyber-resilience-act"`));
         const deployment = stage.deployment;
         assert.ok(deployment);
         assert.notEqual(deployment.cloudLabel, deployment.localLabel);

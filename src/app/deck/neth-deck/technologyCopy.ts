@@ -23,7 +23,9 @@ type TechnologySection = {
 };
 
 export const apertusSource = "https://github.com/swiss-ai/apertus-legal/tree/main/apertus_1";
-const craSource = "https://eur-lex.europa.eu/eli/reg/2024/2847/oj";
+function craSource(locale: DeckLocale) {
+  return `https://digital-strategy.ec.europa.eu/${locale}/policies/cyber-resilience-act`;
+}
 
 export const technologyReplayLabels: Record<DeckLocale, string> = {
   en: "Replay animation",
@@ -59,7 +61,7 @@ export const technologyCopy: Record<DeckLocale, TechnologySection> = {
           localNodes: [["Workstation", "Local access"], ["Apertus", "On-site inference"], ["Local storage", "Sources and briefs"]],
           localConnections: ["Ask locally", "Read and save"],
         },
-        source: "EU Cyber Resilience Act (CRA)", sourceUrl: craSource,
+        source: "EU Cyber Resilience Act (CRA)", sourceUrl: craSource("en"),
       },
       {
         label: "AI model", title: "Apertus drafts the buyer’s request",
@@ -95,7 +97,7 @@ export const technologyCopy: Record<DeckLocale, TechnologySection> = {
           localNodes: [["Puesto de trabajo", "Acceso local"], ["Apertus", "Inferencia local"], ["Almacén local", "Fuentes e informes"]],
           localConnections: ["Consulta local", "Lee y guarda"],
         },
-        source: "Reglamento de Ciberresiliencia de la UE (CRA)", sourceUrl: craSource,
+        source: "Reglamento de Ciberresiliencia de la UE (CRA)", sourceUrl: craSource("es"),
       },
       {
         label: "Modelo de IA", title: "Apertus redacta la solicitud de oferta",
@@ -131,7 +133,7 @@ export const technologyCopy: Record<DeckLocale, TechnologySection> = {
           localNodes: [["Arbeitsplatz", "Lokaler Zugriff"], ["Apertus", "Lokale Inferenz"], ["Firmenspeicher", "Quellen und Berichte"]],
           localConnections: ["Lokale Anfrage", "Lesen und sichern"],
         },
-        source: "EU-Verordnung über Cyberresilienz (CRA)", sourceUrl: craSource,
+        source: "EU-Verordnung über Cyberresilienz (CRA)", sourceUrl: craSource("de"),
       },
       {
         label: "KI-Modell", title: "Apertus formuliert die Angebotsanfrage",
@@ -167,7 +169,7 @@ export const technologyCopy: Record<DeckLocale, TechnologySection> = {
           localNodes: [["Poste de travail", "Accès local"], ["Apertus", "Inférence locale"], ["Stockage local", "Sources et notes"]],
           localConnections: ["Requête locale", "Lit et enregistre"],
         },
-        source: "Règlement européen sur la cyberrésilience (CRA)", sourceUrl: craSource,
+        source: "Règlement européen sur la cyberrésilience (CRA)", sourceUrl: craSource("fr"),
       },
       {
         label: "Modèle d’IA", title: "Apertus rédige la demande de devis",
@@ -203,7 +205,7 @@ export const technologyCopy: Record<DeckLocale, TechnologySection> = {
           localNodes: [["Postazione", "Accesso locale"], ["Apertus", "Inferenza locale"], ["Archivio locale", "Fonti e rapporti"]],
           localConnections: ["Richiesta locale", "Legge e salva"],
         },
-        source: "Regolamento UE sulla ciberresilienza (CRA)", sourceUrl: craSource,
+        source: "Regolamento UE sulla ciberresilienza (CRA)", sourceUrl: craSource("it"),
       },
       {
         label: "Modello di IA", title: "Apertus redige la richiesta di preventivo",
