@@ -6,7 +6,7 @@ import {
   useMemo, useState, useSyncExternalStore,
 } from "react";
 import { fetchDocument, submitCommand, WorkspaceRequestError } from "./client";
-import { belongsToProject, collectionPath, linkedItemId, projectItems, scopeHref, type WorkspaceLinkParams } from "./selection";
+import { belongsToProject, collectionPath, linkedItemId, projectItems, scopeHref, workspaceAccessLocation, type WorkspaceLinkParams } from "./selection";
 import { type ScopeError, WorkspaceStore } from "./store";
 import type {
   WorkspaceCommand, WorkspaceCommandResult, WorkspaceCustomer, WorkspaceItem, WorkspaceMember, WorkspaceSnapshot,
@@ -41,7 +41,7 @@ export function WorkspaceScopeProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const selector = query.get("customer");
   const projectSelector = query.get("project");
-  const linked = linkedItemId(path, query.get("folder"));
+  const linked = linkedItemId(path, query.get("folder")) ?? (path === "/workspace/chat" ? query.get("room") : null);
   const store = useMemo(() => new WorkspaceStore(selector), [selector]);
   const state = useSyncExternalStore(store.subscribe, store.getState, store.serverState);
   useEffect(store.start, [store]);
@@ -55,9 +55,11 @@ export function WorkspaceScopeProvider({ children }: { children: ReactNode }) {
   const customerId = snapshot?.customer.id ?? null;
   const projectId = selection.project?.id ?? null;
   const actor = snapshot?.actor ?? null;
+  const accessLocation = workspaceAccessLocation(path, query.toString(), selection.chats[0]?.id);
 
   // An operation started under a previous route must never publish its result into a new scope.
-  const access = useMemo(() => ({ active: false, actor, customerId, location, store }), [actor, customerId, location, store]);
+  const access = useMemo(() => ({ active: false, actor, customerId, projectId, location: accessLocation, store }),
+    [actor, customerId, projectId, accessLocation, store]);
   useLayoutEffect(() => {
     access.active = true;
     return () => { access.active = false; };

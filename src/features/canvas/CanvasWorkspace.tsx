@@ -18,14 +18,18 @@ const canvasIcons: Record<BoardIconName, IconName> = {
 
 const renderIcon: BoardIconRenderer = (name, size) => <Icon name={canvasIcons[name]} size={size}/>;
 
-export function CanvasWorkspace({ canvasId, initialBriefId }: { canvasId?: string; initialBriefId?: string }) {
+type CanvasOptions = {
+  canvasId?: string; initialBriefId?: string; embedded?: boolean; onOpenCanvas?: (id?: string) => void; onOpenBrief?: (id: string) => void;
+};
+export function CanvasWorkspace({ canvasId, initialBriefId, embedded, onOpenCanvas, onOpenBrief }: CanvasOptions) {
   const { locale } = usePreferences();
   const { snapshot, customer, project, loading, error, refresh, href, documents } = useWorkspaceScope();
   const t = canvasCopy[locale];
+  const Title = embedded ? "h2" : "h1";
 
   if (!snapshot || !customer || !project || error === "session" || error === "forbidden") {
-    return <section className={s.page} aria-busy={loading && !error}>
-      <h1>{t.title}</h1>
+    return <section className={s.page} data-embedded={embedded} aria-busy={loading && !error}>
+      <Title>{t.title}</Title>
       {error ? <div className={s.state}>
         <p role="alert">{t.loadError}</p>
         {error === "session" ? <Link className={s.action} href="/login">{t.signIn}</Link> :
@@ -47,19 +51,19 @@ export function CanvasWorkspace({ canvasId, initialBriefId }: { canvasId?: strin
       <button type="button" className={s.action} onClick={() => void refresh()}>{t.retry}</button>
     </div>}
     {!canvasId ? <CanvasLibrary key={[customer.id, project.id, initialBriefId].join("/")}
-      project={project} canvases={canvases} initialBriefId={initialBriefId}
+      project={project} canvases={canvases} initialBriefId={initialBriefId} embedded={embedded} onOpenCanvas={onOpenCanvas} onOpenBrief={onOpenBrief}
       brief={briefs.find(item => item.id === initialBriefId)}/> :
-    <section className={s.page} data-artifact-kind="canvas" data-canvas-id={canvas?.id}>
-    <Link href={href("/workspace/canvas")} className={s.back}><Icon name="arrow-left" size={16}/>{t.back}</Link>
+    <section className={s.page} data-embedded={embedded} data-artifact-kind="canvas" data-canvas-id={canvas?.id}>
+    {!embedded && <Link href={href("/workspace/canvas")} className={s.back}><Icon name="arrow-left" size={16}/>{t.back}</Link>}
     {canvas ? <>
       <header className={s.heading}><div><p className={s.context}><bdi>{project.title}</bdi></p>
-        <h1 dir="auto">{canvas.title}</h1></div></header>
+        <Title dir="auto">{canvas.title}</Title></div></header>
       <ProjectCanvas key={customer.id + "/" + project.id + "/" + canvas.id} locale={locale} renderIcon={renderIcon}
         customerId={customer.id} projectId={project.id} canvasId={canvas.id} actor={snapshot.actor}
         countryCode={typeof project.body.country === "string" ? project.body.country : customer.country}
         briefs={briefs.map(brief => ({ id: brief.id, title: brief.title,
           href: href("/workspace/briefs/" + encodeURIComponent(brief.id)) }))}/>
-    </> : <><h1>{t.title}</h1><p className={s.state} role="status">{loading ? t.loading : t.notFound}</p></>}
+    </> : <><Title>{t.title}</Title><p className={s.state} role="status">{loading ? t.loading : t.notFound}</p></>}
     </section>}
   </>;
 }

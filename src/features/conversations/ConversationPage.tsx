@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { NethChat } from "neth-web-ui-chat";
 import { Button, Icon } from "neth-web-ui-components";
+import { ChatPresence } from "@/features/collaboration/ChatPresence";
+import { MarketCountryProvider, useSelectedMarketCountry } from "@/features/market-map/selectedCountry";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
 import type { WorkspaceCustomer, WorkspaceItem } from "@/features/scope/types";
 import { ChatCatalog } from "./catalog/ChatCatalog";
 import { buildBriefCommand, saveBrief, savedBriefId } from "./briefCommand";
 import { conversationCopy } from "./copy";
+import { ChatWorkbench } from "./tools/ChatWorkbench";
 import styles from "./Conversation.module.css";
 
 export function ConversationPage({ requestedId }: { requestedId?: string }) {
@@ -21,6 +24,14 @@ export function ConversationPage({ requestedId }: { requestedId?: string }) {
     requestedId={requestedId} actor={scope.snapshot.actor} customer={scope.customer}/>;
 }
 
+function NamedConversation({ chatId, composer }: { chatId: string; composer: ComponentProps<typeof NethChat> }) {
+  const selectedCountry = useSelectedMarketCountry();
+  const chatOptions = { ...composer, selectedCountry };
+  return <ChatWorkbench chatId={chatId}><ChatPresence chatId={chatId}>
+    <NethChat {...chatOptions}/>
+  </ChatPresence></ChatWorkbench>;
+}
+
 function Room({ requestedId, actor, customer }: {
   requestedId?: string; actor: string; customer: WorkspaceCustomer;
 }) {
@@ -28,10 +39,12 @@ function Room({ requestedId, actor, customer }: {
   const { locale } = usePreferences();
   const t = conversationCopy[locale];
   const router = useRouter();
+  const catalogRoom = useSearchParams().get("room");
   const { project, folders, chats } = scope;
   // Keep the active composer attached to its original chat when another member creates or renames one.
   const [initialChat] = useState(chats[0]?.id);
-  const chat = chats.find(item => item.id === (requestedId ?? initialChat));
+  const target = requestedId ?? catalogRoom ?? initialChat;
+  const chat = chats.find(item => item.id === target);
   const personal = requestedId === "personal";
   const catalog = !requestedId;
   const canEdit = customer.role === "owner" || customer.role === "editor";
@@ -76,13 +89,22 @@ function Room({ requestedId, actor, customer }: {
       chat ? { kind: "shared", chatId: chat.id, question: prompt } : { kind: "personal" },
     );
     const saved = await saveBrief(request, scope.command, scope.readDocument);
-    if (live.current) router.push(scope.href("/workspace/briefs/" + saved, destination));
+    if (!live.current) return;
+    if (chat) {
+      window.dispatchEvent(new CustomEvent("neth:chat-tool", {detail:{chatId:chat.id, tool:"brief", artifact:saved}}));
+    } else {
+      router.push(scope.href("/workspace/briefs/" + saved, destination));
+    }
   }
 
   const named = (item: WorkspaceItem) => ({ id: item.id, name: item.title });
-  const missing = !personal && !!requestedId && !chat;
+  const missing = !personal && !!(requestedId ?? catalogRoom) && !chat;
   const folder = chat && folders.find(item => item.id === chat.parent_id);
   const context = personal ? [t.private] : [customer.name, project?.title, folder?.title].filter(Boolean);
+  const composer: ComponentProps<typeof NethChat> = { locale, Icon, headingLevel:1,
+    chatId:chat?.id, chatTitle:chat?.title ?? personalTitle, readOnly:!canEdit && !personal,
+    draftScope:actor ? JSON.stringify(personal ? [actor, "personal"] : [actor, customer.id, chat?.id]) : undefined,
+    onCreateBrief:canSave ? createBrief : undefined };
 
   return <div className={styles.page}>
     <header className={styles.context}>
@@ -104,12 +126,11 @@ function Room({ requestedId, actor, customer }: {
       <Button variant="secondary" onClick={() => void scope.refresh()}><Icon name="refresh"/>{t.retry}</Button>
     </section>}
     {personal && canSave && <p className={styles.notice}>{t.shareWith} <strong>{customer.name} / {project?.title}</strong>.</p>}
-    {(personal || chat) && <NethChat key={chat?.id ?? "personal"} locale={locale} Icon={Icon} headingLevel={1}
-      chatId={chat?.id} chatTitle={chat?.title ?? personalTitle} readOnly={!canEdit && !personal}
-      draftScope={actor ? JSON.stringify(personal ? [actor, "personal"] : [actor, customer.id, chat?.id]) : undefined}
-      onCreateBrief={canSave ? createBrief : undefined}/>}
+    {personal ? <NethChat key="personal" {...composer}/> : chat && <MarketCountryProvider key={chat.id}>
+      <NamedConversation chatId={chat.id} composer={composer}/>
+    </MarketCountryProvider>}
     {catalog && <>
-      {!chat && <h1>{t.chats}</h1>}
+      {!chat && !missing && <h1>{t.chats}</h1>}
       <div className={styles.catalog} id="project-chats">
         <ChatCatalog locale={locale} customerId={customer.id} projectId={project?.id ?? null}
           projects={scope.projects.map(named)} folders={folders.map(named)}

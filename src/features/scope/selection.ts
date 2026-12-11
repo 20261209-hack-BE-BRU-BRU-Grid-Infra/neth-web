@@ -76,3 +76,14 @@ export function linkedItemId(path: string, folder: string | null) {
   const match = /^\/workspace\/(?:briefs|chat|canvas|presentations|folders)\/([a-zA-Z0-9_-]+)\/?$/.exec(path);
   return match?.[1] ?? (path === "/workspace/folders" ? folder : null);
 }
+
+// A tool switch keeps the room's in-flight reads and writes. Links to a different room or tenant invalidate them.
+export function workspaceAccessLocation(path: string, search: string, catalogRoom?: string) {
+  const query = new URLSearchParams(search);
+  if (/^\/workspace\/chat(?:\/[^/]+)?\/?$/.test(path)) {
+    for (const key of ["tool", "artifact", "country", "agent", "sourceBrief"]) query.delete(key);
+    if (path === "/workspace/chat" && catalogRoom && !query.has("room")) query.set("room", catalogRoom);
+    query.sort();
+  }
+  return path + "?" + query.toString();
+}
