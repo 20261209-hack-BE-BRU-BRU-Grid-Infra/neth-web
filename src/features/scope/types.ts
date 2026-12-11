@@ -30,6 +30,8 @@ export type WorkspaceCommand =
   | { action: "remove_member"; customer_id?: string; member: string }
   | { action: "create_item"; customer_id?: string; id?: string; parent_id?: string | null; kind: "project" | "folder" | "chat" | "canvas"; title: string; body?: Record<string, unknown> }
   | { action: "update_item"; customer_id?: string; id: string; revision: number; title?: string; body?: Record<string, unknown> }
+  | { action: "add_comment"; customer_id?: string; id: string; comment_id: string; text: string }
+  | { action: "review_comment"; customer_id?: string; id: string; comment_id: string; resolved: boolean }
   | { action: "create_brief"; customer_id?: string; id?: string; parent_id: string; chat_id?: string; answer_id: string; title: string }
   | { action: "project_brief"; customer_id?: string; id: string; revision: number; brief_id: string }
   | { action: "create_presentation"; customer_id?: string; id?: string; parent_id?: string; brief_id: string; title: string };
