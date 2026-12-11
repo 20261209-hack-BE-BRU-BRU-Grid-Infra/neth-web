@@ -57,6 +57,13 @@
   .toolbar, .preferences { flex-wrap: wrap; }
   .context { flex: 1 1 7rem; max-width: 100%; }
   .preferences { max-width: 100%; margin-inline-start: auto; }
+  .inspectorControl { margin-inline-start: auto; }
+  .inspectorControl :global(.neth-tooltip)[data-placement="bottom"] {
+    inset: 50% 100% auto auto;
+    padding: 0 var(--neth-gap-xs) 0 0;
+    transform: translateY(-50%);
+  }
+  .inspectorControl:not(:hover):not(:focus-within) :global(.neth-tooltip) { visibility: hidden; }
 }
 @media (min-width: 35rem) { .contextIcon { display:grid; } .preferences { gap:.5rem; } .projectPicker { max-width:22rem; } }
 @media (max-width: 34rem) { .toolbar .preferences > button:last-child:not([data-action="theme"]) { max-width:5rem; font-size:.65rem; padding-inline:.35rem; } }
