@@ -1,12 +1,13 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Icon, IconButton, type IconName } from "neth-web-ui-components";
 import { resolveMarketCountry, useSelectedMarketCountry } from "@/features/market-map/selectedCountry";
 import { usePreferences } from "@/features/preferences/Preferences";
 import { useWorkspaceScope } from "@/features/scope/WorkspaceScope";
+import { ToolDivider } from "./ToolDivider";
 import { ToolPanel } from "./ToolPanel";
 import { toolsCopy } from "./copy";
 import { eventPanel, panelHref, selectedPanel, type PanelSelection, type RoomTool } from "./selection";
@@ -47,6 +48,8 @@ export function ChatWorkbench({ chatId, children }: { chatId?: string; children:
   const revealCall = useRef(false);
   const pane = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(50);
+  const [fullWidth, setFullWidth] = useState(false);
   const [toolbar, setToolbar] = useState<HTMLElement | null>(null);
   const focusAfter = useRef<"open" | "close" | null>(null);
   useEffect(() => { setToolbar(document.getElementById("neth-chat-inspector-control")); }, []);
@@ -89,6 +92,7 @@ export function ChatWorkbench({ chatId, children }: { chatId?: string; children:
     return () => window.removeEventListener("neth:chat-tool", result);
   }, [chatId, documents, refresh, open]);
   useEffect(() => {
+    if (!expanded) setFullWidth(false);
     if (revealCall.current && expanded) {
       revealCall.current = false;
       // The mobile chat can be scrolled down to the microphone when its spoken result opens.
@@ -118,20 +122,30 @@ export function ChatWorkbench({ chatId, children }: { chatId?: string; children:
   </div>;
   return <div ref={workbench} className={s.workbench} data-chat-workbench={chatId ?? ""}>
     {toolbar ? createPortal(control, toolbar) : control}
-    <div ref={layout} className={s.grid} data-open={expanded} data-mobile-tools={expanded}>
+    <div ref={layout} className={s.grid} data-open={expanded} data-mobile-tools={expanded} data-full-width={fullWidth}
+      style={{ "--tools-width": width + "%" } as CSSProperties}>
       <div className={s.chat} data-chat-pane onClick={event => {
         if (!expanded || !singlePane() || !(event.target instanceof Element)
           || !event.target.closest('[data-voice-action="end"]')) return;
         // Ending a compact call removes its controls. Hand keyboard focus to the open tool.
         pane.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: event.detail > 0 });
       }}>{children}</div>
+      {expanded && !fullWidth && <ToolDivider panelId={panelId} width={width} onResize={setWidth}
+        label={t.resize} hint={t.resizeHint}/>}
       {expanded ? <aside id={panelId} ref={pane} aria-label={t.tools} className={s.panel} data-tools-panel={selected.tool}
         onKeyDown={event => {
           if (event.key === "Escape" && !event.defaultPrevented && event.target instanceof Element
-            && !event.target.closest('input,select,textarea,[contenteditable="true"],[role="dialog"],dialog')) close();
+            && !event.target.closest('input,select,textarea,[contenteditable="true"],[role="dialog"],dialog')) {
+            if (fullWidth) setFullWidth(false);
+            else close();
+          }
         }}>
         <div className={s.heading}>
           <h2><Icon name="layers" size={19}/>{t.tools}</h2>
+          <div className={s.widthControl}>
+            <IconButton icon={fullWidth ? "panel-right-open" : "expand"} label={fullWidth ? t.restore : t.expand}
+              aria-controls={panelId} placement="left" data-action="toggle-tools-width" onClick={() => setFullWidth(value => !value)}/>
+          </div>
         </div>
         <nav className={s.modes} aria-label={t.choose}>
           {availableModes.map(([tool, icon]) => <button type="button" key={tool} data-tool-option={tool} aria-pressed={group === tool}

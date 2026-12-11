@@ -1,6 +1,21 @@
 .workbench { min-width: 0; container: chat-workbench / inline-size; }
 .grid { --single-chat-pane: 1; display: grid; align-items: start; min-width: 0; }
 .chat, .panel, .content { min-width: 0; }
+.divider, .widthControl { display: none; }
+.divider {
+  position: relative; z-index: 2; justify-self: center; align-self: stretch;
+  width: 1.5rem; cursor: col-resize; touch-action: none; user-select: none;
+}
+.divider::before, .divider::after {
+  content: ""; position: absolute; inset-inline-start: 50%; transform: translateX(-50%);
+}
+.divider::before { inset-block: 0; width: .15rem; }
+.divider::after {
+  inset-block-start: 50%; width: .25rem; height: 2.5rem; margin-block-start: -1.25rem;
+  border-radius: var(--radius-sm); background: var(--muted);
+}
+.divider:is(:hover, :focus-visible)::after, .divider:is(:hover, :focus-visible)::before { background: var(--accent); }
+.divider:focus-visible { outline-offset: -.25rem; }
 .inspectorControl { display: flex; align-items: center; justify-content: flex-end; }
 .inspectorControl .panelToggle {
   width: 2rem; height: 2rem; min-width: 2rem; min-height: 2rem;
@@ -102,7 +117,19 @@
 }
 @container chat-workbench (min-width: 49rem) {
   .grid { --single-chat-pane: 0; }
-  .grid[data-open="true"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .grid[data-open="true"][data-full-width="false"] { grid-template-columns: minmax(0, 1fr) 0 var(--tools-width, 50%); }
+  .divider, .widthControl { display: block; }
   .grid[data-mobile-tools="false"] .panel, .grid[data-mobile-tools="true"] .chat { display: block; }
   .panel { block-size: var(--chat-room-height); overflow-y: auto; scrollbar-width: thin; }
+  .grid[data-full-width="true"] { --single-chat-pane: 1; }
+  .grid[data-full-width="true"] .chat { display: none; }
+  .grid[data-full-width="true"]:has(.chat [data-active-call]) {
+    block-size: var(--chat-room-height); grid-template-rows: auto minmax(0, 1fr); align-items: stretch;
+  }
+  .grid[data-full-width="true"] .chat:has([data-active-call]) { display: block; }
+  .grid[data-full-width="true"] .chat:has([data-active-call]) ~ .panel { min-height: 0; block-size: auto; }
+  .grid[data-full-width="true"] .chat [data-neth-chat] { block-size: auto; min-block-size: 0; padding: 0; }
+  .grid[data-full-width="true"] .chat [data-neth-chat] > :not([data-active-call]),
+  .grid[data-full-width="true"] .chat [data-neth-chat] ~ [role="status"] { display: none; }
+  .grid[data-full-width="true"] .chat [data-voice-partial] { max-block-size: 18dvh; overflow-y: auto; }
 }
