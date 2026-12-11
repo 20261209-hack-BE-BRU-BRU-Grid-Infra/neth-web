@@ -1,0 +1,11 @@
+.surface, .chat { position: relative; min-inline-size: 0; }
+.surface[data-presence-surface="presentation"] { inline-size: min(100%, 92rem); margin-inline: auto; }
+.cursors { position: absolute; inset: 0; overflow: clip; pointer-events: none; z-index: 2; }
+.pointer { position: absolute; display: block; color: var(--ink); font-size: var(--neth-font-small); line-height: 1.3; }
+.tip { display: block; width: .7rem; height: .9rem; background: var(--accent); clip-path: polygon(0 0, 98% 55%, 57% 64%, 33% 100%); }
+.label, .labelLeft { position: absolute; top: .68rem; inset-inline-start: .52rem; max-width: 12rem; padding: .15rem .4rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--panel); white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.labelLeft { inset-inline-start: auto; inset-inline-end: .15rem; }
+.typing { display: flex; flex-wrap: wrap; gap: var(--neth-gap-sm); color: var(--muted); font-size: var(--neth-font-small); overflow-wrap: anywhere; }
+.typing:not(:empty) { padding-block: var(--neth-gap-xs); }
+.typing code { font-size: .85em; }
+@media print { .cursors, .typing { display:none; } }
