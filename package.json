@@ -12,7 +12,7 @@
   "dependencies": {
     "neth-web-ui-3d": "file:vendor/neth-web-ui-3d-0.2.0-26f165fe.tgz",
     "neth-web-ui-canvas": "file:vendor/neth-web-ui-canvas-0.2.1-9e808323.tgz",
-    "neth-web-ui-chat": "file:vendor/neth-web-ui-chat-0.3.0-8c2eec3a.tgz",
+    "neth-web-ui-chat": "file:vendor/neth-web-ui-chat-0.3.1-b4fd3840.tgz",
     "neth-web-ui-components": "file:vendor/neth-web-ui-components-0.2.0-014ef095.tgz",
     "next": "16.5.1",
     "pptxgenjs": "4.0.1",
